@@ -18,6 +18,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
+import 'package:prophecy_compagnon_shared/classes/dice/throw_modifier.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
@@ -41,6 +42,8 @@ class EntityDiceThrowDialog extends StatefulWidget {
     this.canUseProficiency = true,
     this.canUseTendencies = true,
     this.canUseLuck = true,
+    this.extraModifiers,
+    this.extraOpposingModifiers,
   });
 
   final List<EntityBase> entities;
@@ -52,6 +55,8 @@ class EntityDiceThrowDialog extends StatefulWidget {
   final bool canUseProficiency;
   final bool canUseTendencies;
   final bool canUseLuck;
+  final List<DiceThrowModifier>? extraModifiers;
+  final List<DiceThrowModifier>? extraOpposingModifiers;
 
   @override
   State<EntityDiceThrowDialog> createState() => _EntityDiceThrowDialogState();
@@ -256,6 +261,7 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
                     canUseProficiency: widget.canUseProficiency,
                     canUseTendencies: widget.canUseTendencies,
                     canUseLuck: widget.canUseLuck,
+                    extraModifiers: widget.extraModifiers,
                     onBundleReady: (EntityThrowBundle b) {
                       setState(() {
                         bundles[entity.id] = b;
@@ -304,6 +310,7 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
                   canChangeDifficulty: widget.canChangeDifficulty,
                   difficultyHints: widget.difficultyHints,
                   contextModifierHints: widget.contextModifierHints,
+                  extraModifiers: widget.extraModifiers,
                   onBundleReady: (EntityThrowBundle b) {
                     setState(() {
                       bundles[widget.entities[0].id] = b;
@@ -343,6 +350,7 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
                   canChangeDifficulty: widget.canChangeDifficulty,
                   difficultyHints: widget.difficultyHints,
                   contextModifierHints: widget.contextModifierHints,
+                  extraModifiers: widget.extraOpposingModifiers,
                   onBundleReady: (EntityThrowBundle b) {
                     setState(() {
                       bundles[widget.entities[1].id] = b;

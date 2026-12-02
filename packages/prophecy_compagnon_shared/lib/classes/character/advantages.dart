@@ -84,12 +84,12 @@ enum Advantage {
     unique: false,
     detailsOverlay: _characterOrFactionAutocompleteWidget,
   ),
+  // Managed in ActionInitializerAttack.plan
   ambidextre(
     title: 'Ambidextre',
     description: "Cet Avantage permet au personnage d'utiliser ses deux mains indifféremment. Le fait d’être ambidextre ne permet en aucun cas d'effectuer deux attaques pour un dé d'action.\nLors d’un combat à deux armes, il permettra de réduire le malus lié à la mauvaise main.",
     cost: [3],
     type: AdvantageType.general,
-    // TODO: add dice throw modifier, depends on how attacks are managed
   ),
   armeDuMaitre(
     title: 'Arme du maître',

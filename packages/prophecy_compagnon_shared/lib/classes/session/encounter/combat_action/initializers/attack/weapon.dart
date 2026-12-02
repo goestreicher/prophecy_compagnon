@@ -17,10 +17,12 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/combat.dart';
+import 'package:prophecy_compagnon_shared/classes/equipment/damage_provider.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/weapon.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/action_initializer.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/attack.dart';
+import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/shared/simple.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/utils.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action_type.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_action.dart';
@@ -150,5 +152,65 @@ class ActionInitializerWeapon extends ActionInitializer {
     }
 
     await initializer.plan(context, action);
+    if(!context.mounted) return;
+
+    if(initializer.doRiposte && initializer.attackContext.defenseAction != null) {
+      var doRiposte = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) => SimpleDialog(
+          title: const Text('Faire une riposte ?'),
+          children: [
+            Text('${initializer.attackContext.target.name} peut effectuer une riposte'),
+            SimpleDialogOption(
+              onPressed: () {
+                Navigator.of(context, rootNavigator: true).pop(true);
+              },
+              child: const Text('Oui, faire une riposte'),
+            ),
+            SimpleDialogOption(
+              onPressed: () {
+                Navigator.of(context, rootNavigator: true).pop(false);
+              },
+              child: const Text('Non, ne pas faire de riposte'),
+            ),
+          ],
+        )
+      );
+      if(!context.mounted) return;
+      if(!(doRiposte ?? false)) return;
+
+      var riposteWeaponOptions = initializer.attackContext.target
+        .damageProviders()
+        .whereType<Weapon>()
+        .map(
+          (DamageProvider dp) => SimpleDialogOption(
+            onPressed: () {
+              Navigator.of(context, rootNavigator: true).pop(dp);
+            },
+            child: Text((dp as Weapon).name),
+          )
+        )
+        .toList();
+
+      var riposteWeapon = await showDialog<Weapon>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) => SimpleDialog(
+          title: const Text('Arme pour la riposte'),
+          children: riposteWeaponOptions,
+        )
+      );
+      if(!context.mounted) return;
+      if(riposteWeapon == null) return;
+
+      var riposteInitializer = ActionInitializerAttackSimple(
+        attacker: initializer.attackContext.target,
+        weapon: riposteWeapon,
+        target: initializer.attackContext.attacker,
+        icon: icon,
+      );
+
+      await riposteInitializer.plan(context, initializer.attackContext.defenseAction!);
+    }
   }
 }

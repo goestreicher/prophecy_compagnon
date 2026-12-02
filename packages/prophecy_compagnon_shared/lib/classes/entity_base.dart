@@ -359,6 +359,14 @@ class EntityBase extends ResourceBaseClass with SupportsEquipableItem {
     }
   }
 
+  List<DamageProvider> damageProviders() {
+    var ret = <DamageProvider>[];
+    for(var dps in _damageProviders.values) {
+      ret.addAll(dps);
+    }
+    return ret;
+  }
+
   List<DamageProvider> damageProvidersForRange(WeaponRange range) {
     return _damageProviders[range] ?? <DamageProvider>[];
   }

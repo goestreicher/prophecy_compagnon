@@ -49,7 +49,9 @@ class EntityDiceThrowSimpleWidget extends StatefulWidget {
     this.canUseProficiency = true,
     this.canUseTendencies = true,
     this.canUseLuck = true,
-  });
+    List<DiceThrowModifier>? extraModifiers,
+  })
+    : extraModifiers = extraModifiers ?? const <DiceThrowModifier>[];
 
   final void Function(EntityThrowBundle) onBundleReady;
   final EntityBase entity;
@@ -60,6 +62,7 @@ class EntityDiceThrowSimpleWidget extends StatefulWidget {
   final bool canUseProficiency;
   final bool canUseTendencies;
   final bool canUseLuck;
+  final List<DiceThrowModifier> extraModifiers;
 
   @override
   State<EntityDiceThrowSimpleWidget> createState() => _EntityDiceThrowSimpleWidgetState();
@@ -129,9 +132,13 @@ class _EntityDiceThrowSimpleWidgetState extends State<EntityDiceThrowSimpleWidge
   }
 
   DiceThrowResult createResult() {
-    var modifiers = entityModifiers()
-      .where((DiceThrowModifier m) => appliedEntityModifiers.contains(m.id))
-      .toList();
+    var modifiers = List<DiceThrowModifier>.from(widget.extraModifiers);
+
+    modifiers.addAll(
+      entityModifiers()
+        .where((DiceThrowModifier m) => appliedEntityModifiers.contains(m.id))
+        .toList()
+    );
 
     if(selectedPeer != null) {
       modifiers.addAll(
@@ -328,7 +335,7 @@ class _EntityDiceThrowSimpleWidgetState extends State<EntityDiceThrowSimpleWidge
 
     var entityDifficultyModifierRows = <Widget>[];
     var entityThrowModifierRows = <Widget>[];
-    for(var m in widget.entity.throwModifiers(widget.request)) {
+    for(var m in [...widget.extraModifiers, ...widget.entity.throwModifiers(widget.request)]) {
       Widget label = Text.rich(
         TextSpan(
           children: [

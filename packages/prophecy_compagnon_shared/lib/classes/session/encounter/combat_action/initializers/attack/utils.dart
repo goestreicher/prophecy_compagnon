@@ -187,6 +187,7 @@ List<CombatActionDefense> getAvailableDefenseCombatActions({
           entityId: target.id,
           rank: rank,
           weapon: dp,
+          hand: hand,
         )
       );
     }

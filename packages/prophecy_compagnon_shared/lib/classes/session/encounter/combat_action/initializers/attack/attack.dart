@@ -18,6 +18,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_shared/classes/character/advantages.dart';
 import 'package:prophecy_compagnon_shared/classes/character/character_disadvantage.dart';
 import 'package:prophecy_compagnon_shared/classes/character/disadvantages.dart';
 import 'package:prophecy_compagnon_shared/classes/character/tendencies.dart';
@@ -46,6 +47,7 @@ import 'package:prophecy_compagnon_shared/classes/entity/effects/tendency_circle
 import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/armor.dart';
+import 'package:prophecy_compagnon_shared/classes/equipment/enums.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/weapon.dart';
 import 'package:prophecy_compagnon_shared/classes/human_character.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
@@ -61,6 +63,7 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_actio
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/assign_combat_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/select_actions.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_action_rank.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
@@ -76,6 +79,7 @@ abstract class ActionInitializerAttack extends ActionInitializer {
     required EntityBase attacker,
     required Weapon weapon,
     required EntityBase target,
+    this.isRiposte = false,
   })
     : attackContext = ActionInitializerAttackContext(
         attacker: attacker,
@@ -84,6 +88,8 @@ abstract class ActionInitializerAttack extends ActionInitializer {
       );
 
   final ActionInitializerAttackContext attackContext;
+  bool doRiposte = false;
+  final bool isRiposte;
 
   int get attackDifficulty;
   int get dodgeDifficulty;
@@ -109,10 +115,87 @@ abstract class ActionInitializerAttack extends ActionInitializer {
     if(!context.mounted) return;
 
     createAttackRequest();
-    var entities = <EntityBase>[];
 
+    if(
+        attackContext.attacker is HumanCharacter
+        && attackContext.hand == EquipableItemSlot.weakHand
+        && (attackContext.attacker as HumanCharacter).advantages.has(Advantage.ambidextre)
+    ) {
+      // attackContext.cumulativeAttackMalus is initialized at -5 by default
+      attackContext.cumulativeAttackMalus = 0;
+    }
+
+    var entities = <EntityBase>[];
     if(attackContext.defenseCombatAction != null) {
+      attackContext.originalDefenseActionRank = attackContext.defenseAction!.rank;
       createDefenseRequest();
+
+      if(attackContext.originalDefenseActionRank != action.rank) {
+        var setActionRankResponse = await messageBus.publishAndWaitForResponse(
+          SessionEncounterTurnSetActionRankMessage(
+            destination: SessionMessage.masterIdentifier,
+            actionUuid: attackContext.defenseAction!.uuid,
+            rank: action.rank,
+          )
+        );
+        if(!context.mounted) return;
+
+        if(setActionRankResponse.status != SessionMessageResponseStatus.accepted) {
+          throw(
+            ActionInitializerException(
+              title: "Changement de rang de l'action de défense non acceptée",
+              message:
+                "Le changement de rang de l'action de défense n'a pas été "
+                "acceptée (statut  ${setActionRankResponse.status}), impossible de "
+                "planifier l'action d'attaque."
+            )
+          );
+        }
+      }
+
+      var setResponse = await messageBus.publishAndWaitForResponse(
+        SessionEncounterTurnSetCombatActionMessage(
+          destination: SessionMessage.masterIdentifier,
+          actionUuid: attackContext.defenseAction!.uuid,
+          combatAction: attackContext.defenseCombatAction!,
+        )
+      );
+      if(!context.mounted) return;
+
+      if(setResponse.status != SessionMessageResponseStatus.accepted) {
+        if(attackContext.originalDefenseActionRank != attackContext.defenseAction!.rank) {
+          messageBus.publishAndWaitForResponse(
+            SessionEncounterTurnSetActionRankMessage(
+              destination: SessionMessage.masterIdentifier,
+              actionUuid: attackContext.defenseAction!.uuid,
+              rank: attackContext.originalDefenseActionRank!,
+            )
+          );
+        }
+
+        throw(
+          ActionInitializerException(
+            title: "Affectation de l'action de défense non acceptée",
+            message:
+              "La demande d'affectation de l'action de défense n'a pas été "
+              "acceptée (statut  ${setResponse.status}), impossible de "
+              "planifier l'action d'attaque."
+          )
+        );
+      }
+
+      if(
+          attackContext.target is HumanCharacter
+          && attackContext.defenseCombatAction is CombatActionDefenseParryWeapon
+          && (attackContext.defenseCombatAction as CombatActionDefenseParryWeapon).hand == EquipableItemSlot.weakHand
+          && (attackContext.target as HumanCharacter).advantages.has(Advantage.ambidextre)
+      ) {
+        attackContext.cumulativeDefenseMalus = 0;
+      }
+      else {
+        attackContext.cumulativeDefenseMalus = -5;
+      }
+
       entities.addAll([attackContext.attacker, attackContext.target]);
     }
     else {
@@ -129,8 +212,19 @@ abstract class ActionInitializerAttack extends ActionInitializer {
         canChangeDifficulty: false,
       ),
     );
+
     if(bundles == null || bundles.isEmpty || !context.mounted) {
       if(attackContext.defenseAction != null) {
+        if(attackContext.originalDefenseActionRank != attackContext.defenseAction!.rank) {
+          messageBus.publishAndWaitForResponse(
+            SessionEncounterTurnSetActionRankMessage(
+              destination: SessionMessage.masterIdentifier,
+              actionUuid: attackContext.defenseAction!.uuid,
+              rank: attackContext.originalDefenseActionRank!,
+            )
+          );
+        }
+
         messageBus.publish(
           SessionEncounterTurnUnassignCombatActionMessage(
             destination: SessionMessage.masterIdentifier,
@@ -138,6 +232,7 @@ abstract class ActionInitializerAttack extends ActionInitializer {
           )
         );
       }
+
       return;
     }
 
@@ -173,65 +268,79 @@ abstract class ActionInitializerAttack extends ActionInitializer {
     );
 
     if(
-        (
+        defenseEvaluation?.resultType == DiceThrowResultType.success
+        && (defenseEvaluation?.nr ?? 0) >= 2
+        && !isRiposte
+    ) {
+      doRiposte = true;
+    }
+    else {
+      if(
+          (
             attackEvaluation.resultType == DiceThrowResultType.success
             || attackEvaluation.criticalType == DiceThrowResultType.criticalSuccess
-        )
-        && defenseEvaluation?.criticalType != DiceThrowResultType.criticalSuccess
-    ) {
-      attackContext.damage = attackContext.weapon.damage(attackContext.attacker) + damageModifier;
-      for(var i = 0; i < attackEvaluation.nr; ++i) {
-        attackContext.damage += Random().nextInt(10) + 1;
-      }
-
-      if(attackEvaluation.criticalType == DiceThrowResultType.criticalSuccess) {
-        var criticalTableResult = await showDialog<int>(
-          context: context,
-          builder: (BuildContext context) => DiceRollInputDialog(
-            title: "Dé de critique",
-            count: 1,
           )
-        );
-        if(!context.mounted) return;
+          && defenseEvaluation?.criticalType != DiceThrowResultType.criticalSuccess
+      ) {
+        attackContext.damage =
+            attackContext.weapon.damage(attackContext.attacker)
+            + damageModifier;
 
-        criticalTableResult ??= Random().nextInt(10) + 1;
-        Future<void> Function(BuildContext, int, ActionInitializerAttackContext) handler;
+        var damageDice = attackEvaluation.nr;
+        if(isRiposte) damageDice -= 1;
+        for(var i = 0; i < damageDice; ++i) {
+          attackContext.damage += Random().nextInt(10) + 1;
+        }
 
-        if(bundles[0].result.usedTendencies) {
-          switch(bundles[0].result.keptTendency!) {
-            case Tendency.dragon:
-              criticalTableResult += (attackContext.attacker as HumanCharacter).tendencies.dragon.value;
-              handler = _manageDragonCritical;
-            case Tendency.fatality:
-              criticalTableResult += (attackContext.attacker as HumanCharacter).tendencies.fatality.value;
-              handler = _manageFatalityCritical;
-            case Tendency.human:
-              criticalTableResult += (attackContext.attacker as HumanCharacter).tendencies.human.value;
-              handler = _manageHumanCritical;
+        if(attackEvaluation.criticalType == DiceThrowResultType.criticalSuccess) {
+          var criticalTableResult = await showDialog<int>(
+            context: context,
+            builder: (BuildContext context) => DiceRollInputDialog(
+              title: "Dé de critique",
+              count: 1,
+            )
+          );
+          if(!context.mounted) return;
+
+          criticalTableResult ??= Random().nextInt(10) + 1;
+          Future<void> Function(BuildContext, int, ActionInitializerAttackContext) handler;
+
+          if(bundles[0].result.usedTendencies) {
+            switch(bundles[0].result.keptTendency!) {
+              case Tendency.dragon:
+                criticalTableResult += (attackContext.attacker as HumanCharacter).tendencies.dragon.value;
+                handler = _manageDragonCritical;
+              case Tendency.fatality:
+                criticalTableResult += (attackContext.attacker as HumanCharacter).tendencies.fatality.value;
+                handler = _manageFatalityCritical;
+              case Tendency.human:
+                criticalTableResult += (attackContext.attacker as HumanCharacter).tendencies.human.value;
+                handler = _manageHumanCritical;
+            }
+
+          }
+          else {
+            handler = _manageGeneralCritical;
           }
 
-        }
-        else {
-          handler = _manageGeneralCritical;
+          await handler(context, criticalTableResult, attackContext);
+          if(!context.mounted) return;
         }
 
-        await handler(context, criticalTableResult, attackContext);
-        if(!context.mounted) return;
-      }
-
-      if(!attackContext.ignoreArmor) {
-        var protection = 0;
-        for(var pp in attackContext.target.protectionProviders) {
-          if((attackContext.defenseCombatAction?.useProtectionProvider(pp) ?? true)) {
-            // TODO: manage weapons or attack dividing or ignoring armors
-            protection += pp.protection();
+        if(!attackContext.ignoreArmor) {
+          var protection = 0;
+          for(var pp in attackContext.target.protectionProviders) {
+            if((attackContext.defenseCombatAction?.useProtectionProvider(pp) ?? true)) {
+              // TODO: manage weapons or attack dividing or ignoring armors
+              protection += pp.protection();
+            }
           }
-        }
 
-        if(protection > 0) {
-          protection -= armorModifier;
-          if(protection < 0) protection = 0;
-          attackContext.damage -= protection;
+          if(protection > 0) {
+            protection -= armorModifier;
+            if(protection < 0) protection = 0;
+            attackContext.damage -= protection;
+          }
         }
       }
 
@@ -254,73 +363,53 @@ abstract class ActionInitializerAttack extends ActionInitializer {
           )
         );
       }
-    }
-    else if(
-        defenseEvaluation?.resultType == DiceThrowResultType.success
-        && (defenseEvaluation?.nr ?? 0) >= 2
-    ) {
-      // TODO: riposte with 2NR
+
+      // TODO: allow a review of the attack context by the DM, so that they can change damages / effects, etc.
     }
 
-    // TODO: allow a review of the attack context by the DM, so that they can change damages / effects, etc.
-
-    if(attackContext.defenseAction != null && attackContext.defenseCombatAction != null) {
+    if(!isRiposte) {
       var setResponse = await messageBus.publishAndWaitForResponse(
         SessionEncounterTurnSetCombatActionMessage(
           destination: SessionMessage.masterIdentifier,
-          actionUuid: attackContext.defenseAction!.uuid,
-          combatAction: attackContext.defenseCombatAction!,
+          actionUuid: action.uuid,
+          combatAction: CombatActionAttack(
+            entityId: attackContext.attacker.id,
+            rank: action.rank,
+            effects: attackContext.attackEffects,
+            context: attackContext.toCombatActionAttackContext(),
+          ),
         )
       );
 
       if(setResponse.status != SessionMessageResponseStatus.accepted) {
+        if (attackContext.defenseAction != null) {
+          if (attackContext.originalDefenseActionRank != attackContext.defenseAction!.rank) {
+            messageBus.publishAndWaitForResponse(
+              SessionEncounterTurnSetActionRankMessage(
+                destination: SessionMessage.masterIdentifier,
+                actionUuid: attackContext.defenseAction!.uuid,
+                rank: attackContext.originalDefenseActionRank!,
+              )
+            );
+          }
+
+          messageBus.publish(
+            SessionEncounterTurnUnassignCombatActionMessage(
+              destination: SessionMessage.masterIdentifier,
+              actionUuid: attackContext.defenseAction!.uuid,
+            )
+          );
+        }
+
         throw(
           ActionInitializerException(
-            title: "Affectation de l'action de défense non acceptée",
+            title: "Affectation de l'action d'attaque non acceptée",
             message:
               "La demande d'affectation de l'action n'a pas été acceptée (statut "
               "${setResponse.status}), impossible de planifier l'action"
           )
         );
       }
-    }
-
-    attackContext.cumulativeDefenseMalus =
-      attackContext.defenseCombatAction != null
-        ? -5
-        : 0;
-
-    var setResponse = await messageBus.publishAndWaitForResponse(
-      SessionEncounterTurnSetCombatActionMessage(
-        destination: SessionMessage.masterIdentifier,
-        actionUuid: action.uuid,
-        combatAction: CombatActionAttack(
-          entityId: attackContext.attacker.id,
-          rank: action.rank,
-          effects: attackContext.attackEffects,
-          context: attackContext.toCombatActionAttackContext(),
-        ),
-      )
-    );
-
-    if(setResponse.status != SessionMessageResponseStatus.accepted) {
-      if(attackContext.defenseAction != null) {
-        messageBus.publish(
-          SessionEncounterTurnUnassignCombatActionMessage(
-            destination: SessionMessage.masterIdentifier,
-            actionUuid: attackContext.defenseAction!.uuid,
-          )
-        );
-      }
-
-      throw(
-        ActionInitializerException(
-          title: "Affectation de l'action d'attaque non acceptée",
-          message:
-            "La demande d'affectation de l'action n'a pas été acceptée (statut "
-            "${setResponse.status}), impossible de planifier l'action"
-        )
-      );
     }
   }
 

@@ -21,6 +21,7 @@ import 'package:prophecy_compagnon_shared/classes/dice/throw_entity_base/skill.d
 import 'package:prophecy_compagnon_shared/classes/entity/abilities.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/attributes.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/skill.dart';
+import 'package:prophecy_compagnon_shared/classes/equipment/enums.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/protection_provider.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/shield.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/weapon.dart';
@@ -110,10 +111,12 @@ class CombatActionDefenseParryWeapon extends CombatActionDefense {
     required super.entityId,
     required super.rank,
     required this.weapon,
+    required this.hand,
   })
     : super(defenseType: CombatActionDefenseType.parryWeapon);
 
   final Weapon weapon;
+  final EquipableItemSlot hand;
 
   @override
   String get label => '${defenseType.title} (${weapon.name})';

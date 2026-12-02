@@ -8,6 +8,7 @@ import "package:prophecy_compagnon_shared/classes/session/messages/encounter/tur
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/delay_action.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/get_usable_actions.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/select_actions.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_action_rank.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/management/request_master.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/map/get_movement_path.dart";
@@ -63,6 +64,11 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionEncounterTurnSelectActions",
     (Map<String, dynamic> json) => SessionEncounterTurnSelectActions.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEncounterTurnSetActionRankMessage",
+    (Map<String, dynamic> json) => SessionEncounterTurnSetActionRankMessage.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
