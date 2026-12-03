@@ -44,7 +44,7 @@ class ActionConfigurationMenuRenderer extends StatelessWidget {
       ),
       onPressed: () async {
         try {
-          await initializer.plan(context, action);
+          await initializer.plan(actionBuildContext, action);
         }
         on SessionMessageBusClientException catch(e) {
           if(context.mounted) {

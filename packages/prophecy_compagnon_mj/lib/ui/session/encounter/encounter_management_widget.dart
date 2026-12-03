@@ -118,7 +118,6 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
 
   void endEncounter() {
     setState(() {
-      widget.map.freeMovementEnabled = true;
       widget.session.encounter.value = null;
       encounter.status = SessionEncounterStatus.finished;
       updateEncounterStatus();
@@ -226,8 +225,6 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
 
                   var started = await startNewTurn();
                   if(started) {
-                    widget.map.freeMovementEnabled = false;
-
                     setState(() {
                       encounter.status = SessionEncounterStatus.ongoing;
                       updateEncounterStatus();

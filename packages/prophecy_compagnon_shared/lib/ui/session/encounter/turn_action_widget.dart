@@ -147,13 +147,13 @@ class TurnActionWidget extends StatelessWidget {
           );
 
           if(action.entity.canAct()) {
-            var initializers = <ActionInitializer>[];
+            var movementInitializers = <ActionInitializer>[];
 
             /*
                 Movement actions
              */
             if(action.entity.canMove()) {
-              initializers.addAll([
+              movementInitializers.addAll([
                 ActionInitializerMovementSimple(),
                 ActionInitializerMovementRun(),
                 ActionInitializerMovementSprint(),
@@ -163,17 +163,17 @@ class TurnActionWidget extends StatelessWidget {
                 action.entity.combatStatus.has(EntityCombatStatusFlag.onGround)
                 && !action.entity.combatStatus.has(EntityCombatStatusFlag.grappled)
             ) {
-              initializers.add(
+              movementInitializers.add(
                 ActionInitializerMovementGetUp(),
               );
             }
 
-            if(initializers.isNotEmpty) {
+            if(movementInitializers.isNotEmpty) {
               bottomRow.add(
                 _ActionTypeMenu(
                   type: CombatActionType.movement,
                   action: action,
-                  items: initializers,
+                  items: movementInitializers,
                   actionBuildContext: context,
                 )
               );
@@ -182,7 +182,7 @@ class TurnActionWidget extends StatelessWidget {
             /*
                 Attack actions
              */
-            initializers.clear();
+            var attackInitializers = <ActionInitializer>[];
             EquipableItemSlot hand;
             if(action.weakHand) {
               hand = EquipableItemSlot.weakHand;
@@ -196,17 +196,17 @@ class TurnActionWidget extends StatelessWidget {
                 continue;
               }
 
-              initializers.add(
+              attackInitializers.add(
                 ActionInitializerWeapon(weapon: dp)
               );
             }
 
-            if(initializers.isNotEmpty) {
+            if(attackInitializers.isNotEmpty) {
               bottomRow.add(
                 _ActionTypeMenu(
                   type: CombatActionType.attack,
                   action: action,
-                  items: initializers,
+                  items: attackInitializers,
                   actionBuildContext: context,
                 )
               );
@@ -233,6 +233,7 @@ class TurnActionWidget extends StatelessWidget {
                   ActionConfigurationButtonRenderer(
                     action: action,
                     initializer: initializer,
+                    actionBuildContext: context,
                   )
                 ],
               )

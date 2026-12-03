@@ -397,6 +397,10 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
                     IconButton(
                       onPressed: () {
                         setState(() {
+                          if(!widget.map.freeMovementEnabled) {
+                            widget.map.freeMovementEnabled = true;
+                          }
+
                           if(currentMovementRequestMessage != null) {
                             SessionMessageBusClient.instance?.sendResponse(
                               currentMovementRequestMessage!,
@@ -425,6 +429,10 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
                     IconButton(
                       onPressed: () {
                         setState(() {
+                          if(!widget.map.freeMovementEnabled) {
+                            widget.map.freeMovementEnabled = true;
+                          }
+
                           if(currentMovementRequestMessage != null) {
                             SessionMessageBusClient.instance?.sendResponse(
                               currentMovementRequestMessage!,
@@ -534,16 +542,6 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
   }
 
   void getMovementPath(SessionMapGetMovementPath m) {
-    if(widget.map.freeMovementEnabled) {
-      SessionMessageBusClient.instance?.sendResponse(
-        m,
-        null,
-        status: SessionMessageResponseStatus.rejected,
-        statusMessage: "Pas de limites de mouvement en cours, planification impossible",
-      );
-      return;
-    }
-
     if(currentMovingItem != null && currentMovingItem != widget.map.items[m.entityId]) {
       SessionMessageBusClient.instance?.sendResponse(
         m,
@@ -565,6 +563,7 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
     }
 
     setState(() {
+      widget.map.freeMovementEnabled = false;
       currentMovingItem = widget.map.items[m.entityId];
       currentMovement = null;
       currentMovementRequestMessage = m;
@@ -573,6 +572,10 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
   }
 
   void cancelGetMovementPath(SessionMapCancelGetMovementPath m) {
+    if(!widget.map.freeMovementEnabled) {
+      widget.map.freeMovementEnabled = true;
+    }
+
     if(currentMovingItem == null) {
       return;
     }

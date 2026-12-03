@@ -79,14 +79,17 @@ abstract class ActionInitializer {
       );
     }
 
-    await guarded(context, action);
-
-    messageBus.publish(
-      SessionEncounterTurnActionPlanningEnd(
-        destination: SessionMessageBusClient.instance!.uuid,
-        actionUuid: action.uuid,
-      )
-    );
+    try {
+      await guarded(context, action);
+    }
+    finally {
+      messageBus.publish(
+        SessionEncounterTurnActionPlanningEnd(
+          destination: SessionMessageBusClient.instance!.uuid,
+          actionUuid: action.uuid,
+        )
+      );
+    }
   }
 
   @protected

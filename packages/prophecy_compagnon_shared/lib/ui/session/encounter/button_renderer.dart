@@ -26,17 +26,19 @@ class ActionConfigurationButtonRenderer extends StatelessWidget {
     super.key,
     required this.action,
     required this.initializer,
+    required this.actionBuildContext,
   });
 
   final SessionEncounterEntityAction action;
   final ActionInitializer initializer;
+  final BuildContext actionBuildContext;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: () async {
         try {
-          await initializer.plan(context, action);
+          await initializer.plan(actionBuildContext, action);
         }
         on SessionMessageBusClientException catch(e) {
           if(context.mounted) {
