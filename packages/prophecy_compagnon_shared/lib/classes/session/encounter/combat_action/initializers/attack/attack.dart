@@ -117,9 +117,12 @@ abstract class ActionInitializerAttack extends ActionInitializer {
     createAttackRequest();
 
     if(
-        attackContext.attacker is HumanCharacter
-        && attackContext.hand == EquipableItemSlot.weakHand
-        && (attackContext.attacker as HumanCharacter).advantages.has(Advantage.ambidextre)
+        isRiposte
+        || (
+            attackContext.attacker is HumanCharacter
+            && attackContext.hand == EquipableItemSlot.weakHand
+            && (attackContext.attacker as HumanCharacter).advantages.has(Advantage.ambidextre)
+        )
     ) {
       // attackContext.cumulativeAttackMalus is initialized at -5 by default
       attackContext.cumulativeAttackMalus = 0;

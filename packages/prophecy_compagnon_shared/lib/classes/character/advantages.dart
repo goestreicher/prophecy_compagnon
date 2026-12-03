@@ -97,7 +97,23 @@ enum Advantage {
     cost: [2],
     type: AdvantageType.general,
     requireDetails: true,
-    // TODO: add dice throw modifier, depends on how attacks are managed
+    throwModifierConfigurations: [
+      DiceThrowModifierConfiguration(
+        type: DiceThrowModifierType.bonus,
+        value: 1,
+        alwaysApply: false,
+        matcher: BooleanOrDiceThrowMatcher(
+          children: [
+            ThrowRequestContextDiceThrowMatcher(
+              context: DiceThrowRequestContext.attack,
+            ),
+            ThrowRequestContextDiceThrowMatcher(
+              context: DiceThrowRequestContext.defense,
+            ),
+          ]
+        ),
+      )
+    ]
   ),
   augureFavorable(
     title: 'Augure favorable',
