@@ -68,7 +68,7 @@ class DiceThrowEntityBaseSkill extends DiceThrowEntityBaseAttribute {
       skillLabel += ' / ${specialization!.name}';
     }
     else if(_entitySkill(entity) != null) {
-      skillLabel = skill!.title;
+      skillLabel = (specialization?.parent ?? skill!).title;
       if(implementation != null) {
         skillLabel += ' ($implementation)';
       }

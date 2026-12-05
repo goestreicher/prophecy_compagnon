@@ -19,6 +19,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:prophecy_compagnon_mj/ui/session/encounter/encounter_management_widget.dart';
@@ -117,7 +118,7 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
   MovementPath? currentMovement;
 
   SessionMapSelectTarget? currentSelectRequestMessage;
-  Set<String> selectableItems = <String>{};
+  _MapHighlightShape? currentSelectRequestHighlightShape;
 
   @override
   void initState() {
@@ -246,7 +247,7 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
 
                                 var selectable =
                                     currentSelectRequestMessage != null
-                                    && selectableItems.contains(item.id)
+                                    && currentSelectRequestMessage!.entityId != item.id
                                     && GameSession.instance!.entity(item.id) != null;
 
                                 return Positioned(
@@ -278,7 +279,7 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
 
                                       setState(() {
                                         currentSelectRequestMessage = null;
-                                        selectableItems.clear();
+                                        currentSelectRequestHighlightShape = null;
                                       });
                                     },
                                     onPanStart: !canMove ? null : (DragStartDetails? details) {
@@ -364,6 +365,14 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
                                   ),
                                 );
                               }
+                            ),
+                          if(currentSelectRequestHighlightShape != null)
+                            Positioned.fill(
+                              child: _MapHighlightOverlay(
+                                shapes: [
+                                  currentSelectRequestHighlightShape!
+                                ],
+                              )
                             ),
                         ],
                       );
@@ -473,6 +482,10 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
     item.x = x;
     item.y = y;
 
+    if(currentSelectRequestMessage?.entityId == item.id && currentSelectRequestHighlightShape != null) {
+      currentSelectRequestHighlightShape!.position = Offset(x, y);
+    }
+
     if(item is SessionMapEntityItem) {
       // TODO: limit the number of message per second
       SessionMessageBusClient.instance?.publish(
@@ -503,6 +516,9 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
     else if(m is SessionMapSelectTarget) {
       selectTarget(m);
     }
+    else if(m is SessionMapCancelSelectTarget) {
+      cancelSelectTarget(m);
+    }
   }
 
   void selectTarget(SessionMapSelectTarget m) {
@@ -518,27 +534,20 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
       return;
     }
 
-    Set<String> targets = <String>{};
-    for(var entry in widget.map.distances.from(source).entries) {
-      if(entry.value <= (m.distance + max(source.size.width, source.size.height)/2) * widget.map.background.pixelsPerMeter) {
-        targets.add(entry.key);
-      }
-    }
-
     setState(() {
       currentSelectRequestMessage = m;
-      selectableItems.clear();
-      selectableItems.addAll(targets);
+      currentSelectRequestHighlightShape = _MapHighlightShapeCircle(
+        position: Offset(source.x, source.y),
+        radius: m.distance * widget.map.background.pixelsPerMeter,
+      );
     });
   }
 
   void cancelSelectTarget(SessionMapCancelSelectTarget m) {
-    if(selectableItems.isNotEmpty) {
-      setState(() {
-        currentSelectRequestMessage = null;
-        selectableItems.clear();
-      });
-    }
+    setState(() {
+      currentSelectRequestMessage = null;
+      currentSelectRequestHighlightShape = null;
+    });
   }
 
   void getMovementPath(SessionMapGetMovementPath m) {
@@ -625,4 +634,128 @@ class _MovementPathPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) {
     return true;
   }
+}
+
+abstract class _MapHighlightShape {
+  _MapHighlightShape({
+    required Offset position,
+  })
+    : _position = position;
+
+  Offset _position;
+  void Function()? onShapeChange;
+
+  Offset get position => _position;
+  set position(Offset newPosition) {
+    _position = newPosition;
+    onShapeChange?.call();
+  }
+
+  void draw(Path path, Offset offset);
+  bool contains(Offset position);
+}
+
+class _MapHighlightShapeCircle extends _MapHighlightShape {
+  _MapHighlightShapeCircle({
+    required super.position,
+    required double radius,
+  })
+    : _radius = radius;
+
+  double _radius;
+  double get radius => _radius;
+  set radius(double newRadius) {
+    _radius = newRadius;
+    onShapeChange?.call();
+  }
+
+  Offset? drawOffset;
+
+  @override
+  void draw(Path path, Offset offset) {
+    path.addOval(_rect(offset: offset));
+  }
+
+  @override
+  bool contains(Offset position) => _rect().contains(position);
+
+  Rect _rect({ Offset? offset }) => Rect.fromCircle(
+    center: position + (offset ?? Offset.zero),
+    radius: _radius,
+  );
+}
+
+class _MapHighlightOverlay extends SingleChildRenderObjectWidget {
+  const _MapHighlightOverlay({ required this.shapes });
+
+  final List<_MapHighlightShape> shapes;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMapHighlightOverlay(
+        shapes: shapes,
+      );
+
+  @override
+  void updateRenderObject(
+      BuildContext context,
+      _RenderMapHighlightOverlay renderObject
+  ) {
+    renderObject.shapes = shapes;
+  }
+}
+
+class _RenderMapHighlightOverlay extends RenderBox {
+  _RenderMapHighlightOverlay({
+    required List<_MapHighlightShape> shapes,
+  })
+    : _shapes = shapes;
+
+  List<_MapHighlightShape> _shapes;
+  List<_MapHighlightShape> get shapes => _shapes;
+  set shapes(List<_MapHighlightShape> s) {
+    if(s == _shapes) return;
+    _shapes = s;
+    for (var shape in _shapes) {
+      shape.onShapeChange = _onShapeChanged;
+    }
+    markNeedsPaint();
+  }
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final canvas = context.canvas;
+    final size = this.size;
+    final paint = Paint()
+      ..color = Colors.black54
+      ..style = PaintingStyle.fill;
+    final path = Path()
+      ..addRect(Rect.fromLTWH(offset.dx, offset.dy, size.width, size.height));
+
+    for(var s in _shapes) {
+      s.draw(path, offset);
+    }
+
+    path.fillType = PathFillType.evenOdd;
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, { required Offset position }) {
+    for(var s in _shapes) {
+      if(s.contains(position)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  void _onShapeChanged() => markNeedsPaint();
 }
