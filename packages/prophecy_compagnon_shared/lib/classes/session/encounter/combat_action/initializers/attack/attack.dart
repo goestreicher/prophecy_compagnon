@@ -76,16 +76,9 @@ part 'attack.internal.cc.dart';
 
 abstract class ActionInitializerAttack extends ActionInitializer {
   ActionInitializerAttack({
-    required EntityBase attacker,
-    required Weapon weapon,
-    required EntityBase target,
+    required this.attackContext,
     this.isRiposte = false,
-  })
-    : attackContext = ActionInitializerAttackContext(
-        attacker: attacker,
-        weapon: weapon,
-        target: target,
-      );
+  });
 
   final ActionInitializerAttackContext attackContext;
   bool doRiposte = false;
@@ -120,7 +113,7 @@ abstract class ActionInitializerAttack extends ActionInitializer {
         isRiposte
         || (
             attackContext.attacker is HumanCharacter
-            && attackContext.hand == EquipableItemSlot.weakHand
+            && attackContext.isWeakHand
             && (attackContext.attacker as HumanCharacter).advantages.has(Advantage.ambidextre)
         )
     ) {

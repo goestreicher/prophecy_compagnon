@@ -26,6 +26,7 @@ import 'package:prophecy_compagnon_mj/ui/session/encounter/encounter_management_
 import 'package:prophecy_compagnon_mj/ui/session/encounter/map_deployment_widget.dart';
 import 'package:prophecy_compagnon_shared/classes/session/board/item_map.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
+import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
@@ -68,7 +69,12 @@ class SessionBoardItemMapWidget extends StatelessWidget {
         }
         else {
           return MapDeploymentWidget(
-            session: session,
+            map: map,
+            pcs: session.table.players,
+            onCreateEncounter: session.encounter.value != null ? null : (SessionEncounter encounter) {
+              map.encounter = encounter;
+              session.encounter.value = encounter;
+            },
           );
         }
       }
@@ -236,9 +242,12 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
                           for(var item in widget.map.items.values)
                             ListenableBuilder(
                               listenable: item,
-                              child: SessionMapItemWidget(
-                                item: item,
-                                ppm: widget.map.background.pixelsPerMeter,
+                              child: Tooltip(
+                                message: item.label,
+                                child: SessionMapItemWidget(
+                                  item: item,
+                                  ppm: widget.map.background.pixelsPerMeter,
+                                ),
                               ),
                               builder: (BuildContext context, Widget? child) {
                                 var canMove =

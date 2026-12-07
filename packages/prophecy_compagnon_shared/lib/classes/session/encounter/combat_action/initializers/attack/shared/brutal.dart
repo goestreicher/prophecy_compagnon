@@ -23,9 +23,7 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_actio
 
 class ActionInitializerAttackBrutal extends ActionInitializerAttack {
   ActionInitializerAttackBrutal({
-    required super.attacker,
-    required super.weapon,
-    required super.target,
+    required super.attackContext,
     required this.icon,
   });
 

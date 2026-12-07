@@ -18,7 +18,6 @@
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
-import 'package:prophecy_compagnon_shared/classes/equipment/enums.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/weapon.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/implementations/attack_context.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/implementations/defense.dart';
@@ -30,14 +29,13 @@ class ActionInitializerAttackContext {
     required this.attacker,
     required this.weapon,
     required this.target,
-  })
-    : hand = weapon.equipedOn!;
+    required this.isWeakHand,
+  });
 
   final EntityBase attacker;
   final Weapon weapon;
   final EntityBase target;
-
-  final EquipableItemSlot hand;
+  final bool isWeakHand;
 
   late DiceThrowRequest attackRequest;
   int cumulativeAttackMalus = -5;

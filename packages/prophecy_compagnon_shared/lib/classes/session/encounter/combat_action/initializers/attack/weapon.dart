@@ -22,6 +22,7 @@ import 'package:prophecy_compagnon_shared/classes/equipment/weapon.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/action_initializer.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/attack.dart';
+import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/context.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/shared/simple.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/utils.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action_type.dart';
@@ -111,6 +112,7 @@ class ActionInitializerWeapon extends ActionInitializer {
       attacker: action.entity,
       weapon: weapon,
       target: target,
+      isWeakHand: action.weakHand,
     );
     if(initializers.isEmpty) {
       await displayErrorDialog(
@@ -204,9 +206,12 @@ class ActionInitializerWeapon extends ActionInitializer {
       if(riposteWeapon == null) return;
 
       var riposteInitializer = ActionInitializerAttackSimple(
-        attacker: initializer.attackContext.target,
-        weapon: riposteWeapon,
-        target: initializer.attackContext.attacker,
+        attackContext: ActionInitializerAttackContext(
+          attacker: initializer.attackContext.target,
+          weapon: riposteWeapon,
+          target: initializer.attackContext.attacker,
+          isWeakHand: false,
+        ),
         icon: icon,
       );
 

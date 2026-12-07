@@ -70,20 +70,21 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
   }
 
   void checkEncounterPositioningDone() {
-    var undeployed = <String>{};
-    undeployed.addAll(
+    var undeployedPcs = <String>{};
+    undeployedPcs.addAll(
         encounter.characters
             .where((PlayerCharacter p) => !deployed.contains(p.id))
             .map((PlayerCharacter p) => p.id)
     );
-    undeployed.addAll(
+
+    var deployedNpcs = <String>{};
+    deployedNpcs.addAll(
         encounter.npcs
             .where((EntityInstance i) => !deployed.contains(i.id))
             .map((EntityInstance i) => i.id)
     );
 
-    var remaining = undeployed.difference(deployed);
-    if(remaining.isEmpty) {
+    if(undeployedPcs.isEmpty && deployedNpcs.isNotEmpty) {
       encounter.status = SessionEncounterStatus.ready;
     }
   }
@@ -94,6 +95,7 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
       builder: (BuildContext context) =>
         SessionEncounterEntitiesInitiativeDialog(
           encounter: encounter,
+          entityIds: deployed,
         ),
     );
     if(!context.mounted) return false;
@@ -166,6 +168,176 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
         );
     }
 
+    var managementWidgets = <Widget>[];
+
+    if(encounter.status == SessionEncounterStatus.ready) {
+      managementWidgets.add(
+        Row(
+          spacing: 8.0,
+          children: [
+            IconButton.filled(
+              onPressed: () async {
+                SessionMessageBusClient.instance?.publish(
+                  SessionTickerEventMessage(
+                    event: TickerEvent(
+                      type: TickerEventType.start,
+                      unit: TickerEventUnit.combat,
+                    )
+                  )
+                );
+
+                var started = await startNewTurn();
+                if(started) {
+                  setState(() {
+                    encounter.status = SessionEncounterStatus.ongoing;
+                    updateEncounterStatus();
+                  });
+                }
+              },
+              icon: Icon(Icons.play_arrow),
+              padding: const EdgeInsets.all(4.0),
+              constraints: const BoxConstraints(),
+            ),
+            Text(
+              'Lancer la rencontre',
+              style: theme.textTheme.titleLarge!
+                  .copyWith(color: Colors.white),
+            )
+          ],
+        )
+      );
+    }
+
+    if(encounter.status == SessionEncounterStatus.ongoing) {
+      managementWidgets.add(
+        TurnManagementWidget(
+          turn: encounter.currentTurn!,
+          onTurnFinished: () async {
+            SessionMessageBusClient.instance?.publish(
+              SessionTickerEventMessage(
+                event: TickerEvent(
+                  type: TickerEventType.end,
+                  unit: TickerEventUnit.turn,
+                )
+              )
+            );
+
+            var allNpcsDead = encounter.npcs.every(
+              (EntityInstance npc) => npc.healthStatus.has(EntityHealthStatusFlag.dead)
+            );
+            if(allNpcsDead) {
+              endEncounter();
+              return;
+            }
+
+            var startNextTurn = await startNewTurn();
+
+            while(!startNextTurn) {
+              if(!context.mounted) return;
+              var continueEncounter = await showDialog<bool>(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) => SimpleDialog(
+                  title: const Text('Terminer la rencontre ?'),
+                  children: [
+                    SimpleDialogOption(
+                      onPressed: () {
+                        Navigator.of(context, rootNavigator: true).pop(false);
+                      },
+                      child: const Text(
+                          'Oui, terminer la rencontre'
+                      ),
+                    ),
+                    SimpleDialogOption(
+                      onPressed: () {
+                        Navigator.of(context, rootNavigator: true).pop(true);
+                      },
+                      child: const Text(
+                          'Non, continuer la rencontre'
+                      ),
+                    ),
+                  ],
+                )
+              );
+              if(!context.mounted) return;
+
+              continueEncounter ??= true;
+              if(!continueEncounter) {
+                endEncounter();
+                return;
+              }
+
+              startNextTurn = await startNewTurn();
+            }
+
+            setState(() {
+              // no-op but required to trigger a redraw
+            });
+          },
+        )
+      );
+    }
+
+    if(
+        [
+          SessionEncounterStatus.positioning,
+          SessionEncounterStatus.ready,
+          SessionEncounterStatus.ongoing,
+        ].contains(encounter.status)
+    ) {
+      managementWidgets.add(
+        MapDeploymentWidget(
+          map: widget.map,
+          pcs: encounter.characters,
+          npcs: encounter.npcs,
+          onNpcAdded: (EntityInstance entity) {
+            setState(() {
+              encounter.npcs.add(entity);
+              updateEncounterStatus();
+            });
+          },
+          onEntityDeployed: (String id) {
+            setState(() {
+              deployed.add(id);
+              updateEncounterStatus();
+            });
+          },
+          showDeployed: false,
+          onEntityRemoved: (String id) {
+            encounter.removePlayerCharacter(id);
+            encounter.removeNpc(id);
+            setState(() {
+              deployed.remove(id);
+              updateEncounterStatus();
+            });
+          },
+        )
+      );
+    }
+
+    if(encounter.status == SessionEncounterStatus.finished) {
+      managementWidgets.add(
+        Row(
+          spacing: 8.0,
+          children: [
+            IconButton.filled(
+              onPressed: () {
+                endEncounter();
+              },
+              icon: Icon(Icons.stop),
+              padding: const EdgeInsets.all(4.0),
+              constraints: const BoxConstraints(),
+            ),
+            Text(
+              'Terminer la rencontre',
+              style: theme.textTheme.titleLarge!
+                  .copyWith(color: Colors.white),
+            )
+          ],
+        )
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8.0,
@@ -187,146 +359,7 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
           style: theme.textTheme.bodyMedium!
               .copyWith(color: Colors.white),
         ),
-        if(encounter.status == SessionEncounterStatus.positioning)
-          MapDeploymentWidget(
-            session: widget.session,
-            encounter: encounter,
-            onEntityDeployed: (String id) {
-              setState(() {
-                deployed.add(id);
-                updateEncounterStatus();
-              });
-            },
-            deployed: deployed,
-            showDeployed: false,
-            onEntityRemoved: (String id) {
-              encounter.removePlayerCharacter(id);
-              encounter.removeNpc(id);
-              setState(() {
-                deployed.remove(id);
-                updateEncounterStatus();
-              });
-            },
-          ),
-        if(encounter.status == SessionEncounterStatus.ready)
-          Row(
-            spacing: 8.0,
-            children: [
-              IconButton.filled(
-                onPressed: () async {
-                  SessionMessageBusClient.instance?.publish(
-                    SessionTickerEventMessage(
-                      event: TickerEvent(
-                        type: TickerEventType.start,
-                        unit: TickerEventUnit.combat,
-                      )
-                    )
-                  );
-
-                  var started = await startNewTurn();
-                  if(started) {
-                    setState(() {
-                      encounter.status = SessionEncounterStatus.ongoing;
-                      updateEncounterStatus();
-                    });
-                  }
-                },
-                icon: Icon(Icons.play_arrow),
-                padding: const EdgeInsets.all(4.0),
-                constraints: const BoxConstraints(),
-              ),
-              Text(
-                'Lancer la rencontre',
-                style: theme.textTheme.titleLarge!
-                    .copyWith(color: Colors.white),
-              )
-            ],
-          ),
-        if(encounter.status == SessionEncounterStatus.ongoing)
-          TurnManagementWidget(
-            turn: encounter.currentTurn!,
-            onTurnFinished: () async {
-              SessionMessageBusClient.instance?.publish(
-                SessionTickerEventMessage(
-                  event: TickerEvent(
-                    type: TickerEventType.end,
-                    unit: TickerEventUnit.turn,
-                  )
-                )
-              );
-
-              var allNpcsDead = encounter.npcs.every(
-                  (EntityInstance npc) => npc.healthStatus.has(EntityHealthStatusFlag.dead)
-              );
-              if(allNpcsDead) {
-                endEncounter();
-                return;
-              }
-
-              var startNextTurn = await startNewTurn();
-
-              while(!startNextTurn) {
-                if(!context.mounted) return;
-                var continueEncounter = await showDialog<bool>(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (BuildContext context) => SimpleDialog(
-                    title: const Text('Terminer la rencontre ?'),
-                    children: [
-                      SimpleDialogOption(
-                        onPressed: () {
-                          Navigator.of(context, rootNavigator: true).pop(false);
-                        },
-                        child: const Text(
-                          'Oui, terminer la rencontre'
-                        ),
-                      ),
-                      SimpleDialogOption(
-                        onPressed: () {
-                          Navigator.of(context, rootNavigator: true).pop(true);
-                        },
-                        child: const Text(
-                            'Non, continuer la rencontre'
-                        ),
-                      ),
-                    ],
-                  )
-                );
-                if(!context.mounted) return;
-
-                continueEncounter ??= true;
-                if(!continueEncounter) {
-                  endEncounter();
-                  return;
-                }
-
-                startNextTurn = await startNewTurn();
-              }
-
-              setState(() {
-                // no-op but required to trigger a redraw
-              });
-            },
-          ),
-        if(encounter.status == SessionEncounterStatus.finished)
-          Row(
-            spacing: 8.0,
-            children: [
-              IconButton.filled(
-                onPressed: () {
-                  endEncounter();
-                },
-                icon: Icon(Icons.stop),
-                padding: const EdgeInsets.all(4.0),
-                constraints: const BoxConstraints(),
-              ),
-              Text(
-                'Terminer la rencontre',
-                style: theme.textTheme.titleLarge!
-                    .copyWith(color: Colors.white),
-              )
-            ],
-          ),
+        ...managementWidgets
       ],
     );
   }

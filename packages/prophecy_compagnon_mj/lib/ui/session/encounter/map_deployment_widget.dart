@@ -15,84 +15,192 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_mj/ui/session/encounter/map_add_npc_dialog.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
 import 'package:prophecy_compagnon_shared/classes/player_character.dart';
+import 'package:prophecy_compagnon_shared/classes/session/board/item_map.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
-import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 
-class MapDeploymentWidget extends StatelessWidget {
+class MapDeploymentWidget extends StatefulWidget {
   const MapDeploymentWidget({
     super.key,
-    required this.session,
-    this.encounter,
+    required this.map,
+    required this.pcs,
+    List<EntityBase>? npcs,
+    this.onNpcAdded,
     this.onEntityDeployed,
-    this.deployed = const <String>{},
     this.showDeployed = true,
     this.onEntityRemoved,
-  });
+    this.onCreateEncounter,
+  })
+    : npcs = npcs ?? const <EntityBase>[];
 
   static const feedbackWidgetSize = Size(40.0, 40.0);
 
-  final GameSession session;
-  final SessionEncounter? encounter;
+  final SessionBoardItemMap map;
+  final List<PlayerCharacter> pcs;
+  final List<EntityBase> npcs;
+  final void Function(EntityInstance)? onNpcAdded;
   final void Function(String)? onEntityDeployed;
-  final Set<String> deployed;
   final bool showDeployed;
   final void Function(String)? onEntityRemoved;
+  final void Function(SessionEncounter)? onCreateEncounter;
+
+  @override
+  State<MapDeploymentWidget> createState() => _MapDeploymentWidgetState();
+}
+
+class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
+  final Set<String> deployedPcs = <String>{};
+  final Set<String> deployedNpcs = <String>{};
+  final List<EntityInstance> additionalNpcs = <EntityInstance>[];
+
+  @override
+  void initState() {
+    super.initState();
+
+    for(var entry in widget.map.items) {
+      if(widget.pcs.any((PlayerCharacter p) => p.id == entry.key)) {
+        deployedPcs.add(entry.key);
+      }
+      else if(widget.npcs.any((EntityBase e) => e.id == entry.key)) {
+        deployedNpcs.add(entry.key);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    var theme = Theme.of(context);
     var deploymentWidgets = <Widget>[];
-    if(encounter != null) {
-      var pcs = showDeployed
-          ? encounter!.characters
-          : encounter!.characters
-          .where((PlayerCharacter p) => !deployed.contains(p.id))
-          .toList();
-      if(pcs.isNotEmpty) {
-        deploymentWidgets.add(
-            _MapEntityDeploymentWidget(
-              title: 'PJs',
-              entities: pcs,
-              onEntityDeployed: onEntityDeployed,
-              onEntityRemoved: onEntityRemoved,
-            )
-        );
-      }
 
-      var npcs = showDeployed
-          ? encounter!.npcs
-          : encounter!.npcs
-          .where((EntityInstance i) => !deployed.contains(i.id))
-          .toList();
-      if(npcs.isNotEmpty) {
-        deploymentWidgets.add(
-            _MapEntityDeploymentWidget(
-              title: 'PNJs',
-              entities: npcs,
-              onEntityDeployed: onEntityDeployed,
-              onEntityRemoved: onEntityRemoved,
-            )
-        );
-      }
-    }
-    else {
+    if(widget.pcs.isNotEmpty && (widget.showDeployed || deployedPcs.length < widget.pcs.length)) {
       deploymentWidgets.add(
-          _MapEntityDeploymentWidget(
-            title: 'PJs',
-            entities: session.table.players,
-            onEntityDeployed: onEntityDeployed,
-          )
+        _MapEntityDeploymentWidget(
+          title: Text(
+            'PJs',
+            style: theme.textTheme.bodySmall!
+              .copyWith(color: theme.colorScheme.onPrimary),
+          ),
+          entities: widget.pcs
+            .where((EntityBase e) => widget.showDeployed || !deployedPcs.contains(e.id))
+            .toList(),
+          onEntityDeployed: (String id) {
+            deployedPcs.add(id);
+            widget.onEntityDeployed?.call(id);
+          },
+          onEntityRemoved: (String id) {
+            widget.map.items.remove(id);
+            deployedPcs.remove(id);
+            widget.onEntityRemoved?.call(id);
+          },
+        )
+      );
+    }
+
+    var allNpcs = <EntityBase>[];
+    allNpcs.addAll(
+      widget.npcs
+        .where((EntityBase e) => widget.showDeployed || !deployedNpcs.contains(e.id))
+    );
+    allNpcs.addAll(
+      additionalNpcs
+        .where((EntityBase e) => widget.showDeployed || !deployedNpcs.contains(e.id))
+    );
+
+    deploymentWidgets.add(
+      _MapEntityDeploymentWidget(
+        title: Text(
+          'PNJs',
+          style: theme.textTheme.bodySmall!
+            .copyWith(color: theme.colorScheme.onPrimary),
+        ),
+        entities: allNpcs,
+        onEntityDeployed: (String id) {
+          setState(() {
+            deployedNpcs.add(id);
+            widget.onEntityDeployed?.call(id);
+          });
+        },
+        onEntityRemoved: (String id) {
+          setState(() {
+            widget.map.items.remove(id);
+            additionalNpcs.removeWhere((EntityBase e) => e.id == id);
+            deployedNpcs.remove(id);
+            widget.onEntityRemoved?.call(id);
+          });
+        },
+        addEntityWidget: TextButton.icon(
+          onPressed: () async {
+            var entities = await showDialog<List<EntityInstance>>(
+              context: context,
+              builder: (BuildContext context) => MapAddNpcSelectionDialog(),
+            );
+            if(!context.mounted) return;
+            if(entities == null) return;
+
+            setState(() {
+              additionalNpcs.addAll(entities);
+
+              for(var e in entities) {
+                widget.onNpcAdded?.call(e);
+              }
+            });
+          },
+          icon: Icon(Icons.add),
+          label: Text(
+            'Ajouter un PNJ',
+          ),
+          style: TextButton.styleFrom(
+            backgroundColor: theme.colorScheme.tertiaryContainer,
+            foregroundColor: theme.colorScheme.onTertiaryContainer,
+          ),
+        ),
+      )
+    );
+
+    if(widget.onCreateEncounter != null && additionalNpcs.isNotEmpty) {
+      deploymentWidgets.add(
+        Row(
+          spacing: 8.0,
+          children: [
+            IconButton.filled(
+              onPressed: () {
+                var encounter = SessionEncounter(
+                  name: 'Rencontre rapide',
+                  characters: widget.pcs
+                    .where((PlayerCharacter pc) => deployedPcs.contains(pc.id))
+                    .toList(),
+                  npcs: additionalNpcs,
+                );
+                encounter.status = SessionEncounterStatus.ready;
+                widget.onCreateEncounter?.call(encounter);
+              },
+              icon: Icon(Symbols.swords),
+              padding: const EdgeInsets.all(12.0),
+              constraints: const BoxConstraints(),
+            ),
+            Expanded(
+              child: Text(
+                'Commencer une rencontre',
+                style: theme.textTheme.titleLarge!
+                    .copyWith(color: Colors.white),
+              ),
+            )
+          ],
+        ),
       );
     }
 
     return SingleChildScrollView(
       child: Column(
+        spacing: 8.0,
         children: deploymentWidgets,
       ),
     );
@@ -105,29 +213,29 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
     required this.entities,
     this.onEntityDeployed,
     this.onEntityRemoved,
+    this.addEntityWidget,
   });
 
-  final String title;
+  final Widget title;
   final List<EntityBase> entities;
   final void Function(String)? onEntityDeployed;
   final void Function(String)? onEntityRemoved;
+  final Widget? addEntityWidget;
 
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
     return Container(
+      padding: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.0),
         color: theme.colorScheme.outline,
       ),
       child: Column(
+        spacing: 8.0,
         children: [
-          Text(
-            title,
-            style: theme.textTheme.bodySmall!
-                .copyWith(color: theme.colorScheme.onPrimary),
-          ),
+          title,
           ListView.builder(
             itemCount: entities.length,
             shrinkWrap: true,
@@ -186,6 +294,7 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
               );
             }
           ),
+          ?addEntityWidget,
         ],
       ),
     );

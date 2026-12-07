@@ -27,9 +27,11 @@ class SessionEncounterEntitiesInitiativeDialog extends StatelessWidget {
   const SessionEncounterEntitiesInitiativeDialog({
     super.key,
     required this.encounter,
+    required this.entityIds,
   });
 
   final SessionEncounter encounter;
+  final Set<String> entityIds;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,7 @@ class SessionEncounterEntitiesInitiativeDialog extends StatelessWidget {
       content: SingleChildScrollView(
         child: SessionEncounterEntitiesInitiativeWidget(
           encounter: encounter,
+          entityIds: entityIds,
           onDone: (List<SessionEncounterEntityAction> actions) {
             Navigator.of(context, rootNavigator: true).pop(actions);
           },
@@ -59,10 +62,12 @@ class SessionEncounterEntitiesInitiativeWidget extends StatefulWidget {
   const SessionEncounterEntitiesInitiativeWidget({
     super.key,
     required this.encounter,
+    required this.entityIds,
     required this.onDone,
   });
 
   final SessionEncounter encounter;
+  final Set<String> entityIds;
   final void Function(List<SessionEncounterEntityAction>) onDone;
 
   @override
@@ -80,11 +85,11 @@ class _SessionEncounterEntitiesInitiativeWidgetState extends State<SessionEncoun
 
     pending.addAll(
       widget.encounter.characters
-        .where((EntityBase e) => e.canAct())
+        .where((EntityBase e) => e.canAct() && (widget.entityIds.isEmpty || widget.entityIds.contains(e.id)))
     );
     pending.addAll(
       widget.encounter.npcs
-        .where((EntityBase e) => e.canAct())
+        .where((EntityBase e) => e.canAct() && (widget.entityIds.isEmpty || widget.entityIds.contains(e.id)))
     );
 
     if(widget.encounter.currentTurn != null) {

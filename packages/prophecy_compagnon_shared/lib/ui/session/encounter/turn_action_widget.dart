@@ -29,6 +29,7 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_actio
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action_type.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/delay_action.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/mark_action_executed.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/status_widget.dart';
@@ -107,6 +108,45 @@ class TurnActionWidget extends StatelessWidget {
           );
         }
         else if(action.stage == SessionEncounterEntityActionStage.none) {
+          bottomRow.add(
+            IconButton(
+              icon: Icon(Icons.check_circle_outline),
+              iconSize: 18.0,
+              padding: const EdgeInsets.all(4.0),
+              constraints: const BoxConstraints(),
+              tooltip: "Marquer l'action exécutée",
+              onPressed: () async {
+                var messageBus = SessionMessageBusClient.instance;
+                if(messageBus == null) {
+                  await displayErrorDialog(
+                    context,
+                    "Pas de connexion au bus de messages",
+                    "Aucune instance du bus de message n'a été trouvée, impossible de retarder l'action",
+                  );
+                  return;
+                }
+
+                var response = await messageBus.publishAndWaitForResponse(
+                  SessionEncounterTurnMarkActionExecuted(
+                    destination: SessionMessage.masterIdentifier,
+                    actionUuid: action.uuid,
+                  )
+                );
+                if(!context.mounted) return;
+
+                if(response.status != SessionMessageResponseStatus.accepted) {
+                  await displayErrorDialog(
+                    context,
+                    "Impossible de marquer l'action exécutée",
+                    "Marquer l'action comme exécutée n'a pas été accepté (statut "
+                    "${response.status}), la planification est abandonnée",
+                  );
+                  return;
+                }
+              },
+            )
+          );
+
           bottomRow.add(
             IconButton(
               icon: Icon(Icons.pause),

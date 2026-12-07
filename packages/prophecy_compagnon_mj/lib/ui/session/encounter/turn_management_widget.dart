@@ -29,6 +29,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/tur
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/assign_combat_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/delay_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/get_usable_actions.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/mark_action_executed.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/select_actions.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_action_rank.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart';
@@ -305,6 +306,30 @@ class _TurnManagementWidgetState extends State<TurnManagementWidget> {
         planningActionUuid = null;
         activeActionUuid = null;
       });
+    }
+    else if(m is SessionEncounterTurnMarkActionExecuted) {
+      if(action == null) {
+        messageBus.sendResponse(
+          m,
+          null,
+          status: SessionMessageResponseStatus.rejected,
+          statusMessage: "Pas d'action avec cet identifiant"
+        );
+
+        return;
+      }
+
+      setState(() {
+        action.stage = SessionEncounterEntityActionStage.executed;
+        actions.remove(action);
+        checkRankDone();
+      });
+
+      messageBus.sendResponse(
+        m,
+        null,
+        status: SessionMessageResponseStatus.accepted,
+      );
     }
     else if(m is SessionEncounterTurnDelayActionMessage) {
       if(action == null) {

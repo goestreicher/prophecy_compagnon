@@ -26,6 +26,7 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_actio
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/descriptions/attack_ranged.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/implementations/defense.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/attack.dart';
+import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/context.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/shared/brutal.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/shared/precise.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/attack/shared/simple.dart';
@@ -34,8 +35,15 @@ List<ActionInitializerAttack> getAttackInitializersForWeapon({
     required EntityBase attacker,
     required Weapon weapon,
     required EntityBase target,
+    required bool isWeakHand,
 }) {
   var ret = <ActionInitializerAttack>[];
+  var context = ActionInitializerAttackContext(
+    attacker: attacker,
+    weapon: weapon,
+    target: target,
+    isWeakHand: isWeakHand,
+  );
 
   switch(weapon.range) {
     case WeaponRange.contact:
@@ -45,23 +53,17 @@ List<ActionInitializerAttack> getAttackInitializersForWeapon({
         switch(t) {
           case CombatActionAttackContactType.simple:
             initializer = ActionInitializerAttackSimple(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackContactType.brutal:
             initializer = ActionInitializerAttackBrutal(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackContactType.precise:
             initializer = ActionInitializerAttackPrecise(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
         }
@@ -73,23 +75,17 @@ List<ActionInitializerAttack> getAttackInitializersForWeapon({
         switch(t) {
           case CombatActionAttackMeleeType.simple:
             initializer = ActionInitializerAttackSimple(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackMeleeType.brutal:
             initializer = ActionInitializerAttackBrutal(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackMeleeType.precise:
             initializer = ActionInitializerAttackPrecise(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
         }
@@ -101,23 +97,17 @@ List<ActionInitializerAttack> getAttackInitializersForWeapon({
         switch(t) {
           case CombatActionAttackDistanceType.simple:
             initializer = ActionInitializerAttackSimple(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackDistanceType.brutal:
             initializer = ActionInitializerAttackBrutal(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackDistanceType.precise:
             initializer = ActionInitializerAttackPrecise(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
         }
@@ -129,16 +119,12 @@ List<ActionInitializerAttack> getAttackInitializersForWeapon({
         switch(t) {
           case CombatActionAttackRangedType.simple:
             initializer = ActionInitializerAttackSimple(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
           case CombatActionAttackRangedType.precise:
             initializer = ActionInitializerAttackPrecise(
-              attacker: attacker,
-              weapon: weapon,
-              target: target,
+              attackContext: context,
               icon: t.icon,
             );
         }

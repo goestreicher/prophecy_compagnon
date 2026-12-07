@@ -41,7 +41,10 @@ class EntityPillWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
     Widget imageWidget;
-    var borderWidth = 4.0;
+    var borderWidth = min(
+      4.0,
+      max(width, height) / 8,
+    );
 
     if(image != null) {
       imageWidget = GenericImageWidget(
