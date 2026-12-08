@@ -42,6 +42,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_position_status.dart';
 import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
 import 'package:prophecy_compagnon_shared/ui/generic_image_widget.dart';
+import 'package:prophecy_compagnon_shared/ui/session/map/item_context_menu_action.dart';
 import 'package:prophecy_compagnon_shared/ui/session/map/item_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:vector_math/vector_math_64.dart' as vm;
@@ -118,6 +119,8 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
   GlobalKey interactiveViewerKey = GlobalKey();
   bool transformationControllerInitialized = false;
   TransformationController transformationController = TransformationController();
+
+  final contextMenuController = ContextMenuController();
 
   SessionMapGetMovementPath? currentMovementRequestMessage;
   SessionMapItem? currentMovingItem;
@@ -197,197 +200,255 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
               transformationControllerInitialized = true;
             }
 
-            return InteractiveViewer(
-              key: interactiveViewerKey,
-              transformationController: transformationController,
-              constrained: false,
-              minScale: minScale,
-              maxScale: 5.0,
-              boundaryMargin: EdgeInsets.all(double.infinity),
-              child: DragTarget<SessionMapItem>(
-                onAcceptWithDetails: (DragTargetDetails<SessionMapItem> details) {
-                  var item = details.data;
-                  var renderBox = interactiveViewerKey.currentContext!.findRenderObject() as RenderBox;
-                  // We have to add half the width of the drag feedback widget
-                  var dropCenterOffset = details.offset + Offset(
-                      MapDeploymentWidget.feedbackWidgetSize.width / 2,
-                      MapDeploymentWidget.feedbackWidgetSize.height / 2
-                  );
-                  var posOffset = transformationController.toScene(
-                      renderBox.globalToLocal(dropCenterOffset)
-                  );
+            return GestureDetector(
+              onTap: () {
+                if(contextMenuController.isShown) {
+                  contextMenuController.remove();
+                }
+              },
+              child: InteractiveViewer(
+                key: interactiveViewerKey,
+                transformationController: transformationController,
+                constrained: false,
+                minScale: minScale,
+                maxScale: 5.0,
+                boundaryMargin: EdgeInsets.all(double.infinity),
+                child: DragTarget<SessionMapItem>(
+                  onAcceptWithDetails: (DragTargetDetails<SessionMapItem> details) {
+                    var item = details.data;
+                    var renderBox = interactiveViewerKey.currentContext!.findRenderObject() as RenderBox;
+                    // We have to add half the width of the drag feedback widget
+                    var dropCenterOffset = details.offset + Offset(
+                        MapDeploymentWidget.feedbackWidgetSize.width / 2,
+                        MapDeploymentWidget.feedbackWidgetSize.height / 2
+                    );
+                    var posOffset = transformationController.toScene(
+                        renderBox.globalToLocal(dropCenterOffset)
+                    );
 
-                  item.x = posOffset.dx;
-                  item.y = posOffset.dy;
-                  widget.map.items[item.id] = item;
-                  widget.map.distances.updateFrom(item);
-                  // TODO: send a message that a new item has been deployed
-                },
-                builder: (BuildContext context, List<dynamic> accepted, List<dynamic> rejected) {
-                  return ListenableBuilder(
-                    listenable: widget.map.items,
-                    builder: (BuildContext context, Widget? child) {
-                      return Stack(
-                        children: [
-                          GenericImageWidget(
-                            image: widget.map.image(),
-                          ),
-                          CustomPaint(
-                            size: Size(
-                              widget.map.background.imageWidth.toDouble(),
-                              widget.map.background.imageHeight.toDouble(),
+                    item.x = posOffset.dx;
+                    item.y = posOffset.dy;
+                    widget.map.items[item.id] = item;
+                    widget.map.distances.updateFrom(item);
+                    // TODO: send a message that a new item has been deployed
+                  },
+                  builder: (BuildContext context, List<dynamic> accepted, List<dynamic> rejected) {
+                    return ListenableBuilder(
+                      listenable: widget.map.items,
+                      builder: (BuildContext context, Widget? child) {
+                        return Stack(
+                          children: [
+                            GenericImageWidget(
+                              image: widget.map.image(),
                             ),
-                            painter: currentMovement == null ? null : _MovementPathPainter(path: currentMovement!),
-                          ),
-                          for(var item in widget.map.items.values)
-                            ListenableBuilder(
-                              listenable: item,
-                              child: Tooltip(
-                                message: item.label,
-                                child: SessionMapItemWidget(
-                                  item: item,
-                                  ppm: widget.map.background.pixelsPerMeter,
-                                ),
+                            CustomPaint(
+                              size: Size(
+                                widget.map.background.imageWidth.toDouble(),
+                                widget.map.background.imageHeight.toDouble(),
                               ),
-                              builder: (BuildContext context, Widget? child) {
-                                var canMove =
-                                    item.movable
-                                    && (widget.map.freeMovementEnabled || currentMovingItem == item);
+                              painter: currentMovement == null ? null : _MovementPathPainter(path: currentMovement!),
+                            ),
+                            for(var item in widget.map.items.values)
+                              ListenableBuilder(
+                                listenable: item,
+                                builder: (BuildContext context, Widget? child) {
+                                  var itemWidget = SessionMapItemWidget.build(
+                                    item: item,
+                                    ppm: widget.map.background.pixelsPerMeter
+                                  );
 
-                                var selectable =
-                                    currentSelectRequestMessage != null
-                                    && currentSelectRequestMessage!.entityId != item.id
-                                    && GameSession.instance!.entity(item.id) != null;
+                                  var canMove =
+                                      item.movable
+                                      && (widget.map.freeMovementEnabled || currentMovingItem == item);
 
-                                return Positioned(
-                                  left: item.x - (item.size.width * widget.map.background.pixelsPerMeter) / 2,
-                                  top: item.y - (item.size.height * widget.map.background.pixelsPerMeter) / 2,
-                                  child: GestureDetector(
-                                    onTap: !selectable? null : () async {
-                                      var distance = widget.map.distances.between(
-                                        widget.map.items[currentSelectRequestMessage!.entityId]!,
-                                        item
-                                      );
+                                  var selectable =
+                                      currentSelectRequestMessage != null
+                                      && currentSelectRequestMessage!.entityId != item.id
+                                      && GameSession.instance!.entity(item.id) != null;
 
-                                      if(distance == null) {
-                                        await displayErrorDialog(
-                                          context,
-                                          "Distance non calculée",
-                                          "Impossible de déterminer la distance à la cible",
-                                        );
-                                        return;
-                                      }
-
-                                      SessionMessageBusClient.instance?.sendResponse(
-                                        currentSelectRequestMessage!,
-                                        SessionSelectTargetResult(
-                                          entityId: item.id,
-                                          distance: distance / widget.map.background.pixelsPerMeter,
-                                        ),
-                                      );
-
-                                      setState(() {
-                                        currentSelectRequestMessage = null;
-                                        currentSelectRequestHighlightShape = null;
-                                      });
-                                    },
-                                    onPanStart: !canMove ? null : (DragStartDetails? details) {
-                                      if(details == null) return;
-                                      if(widget.map.freeMovementEnabled) {
-                                        currentMovingItem = item;
-                                        return;
-                                      }
-
-                                      var renderBox = interactiveViewerKey.currentContext!.findRenderObject() as RenderBox;
-                                      var pos = transformationController.toScene(
-                                        renderBox.globalToLocal(details.globalPosition)
-                                      );
-
-                                      setState(() {
-                                        if(currentMovement == null || currentMovement!.last == null) {
-                                          currentMovement = MovementPath(
-                                              segments: <MovementPathSegment>[
-                                                MovementPathSegment(
-                                                  start: pos,
-                                                  end: pos,
-                                                ),
-                                              ]
-                                          );
+                                  return Positioned(
+                                    left: item.x - (item.size.width * widget.map.background.pixelsPerMeter) / 2,
+                                    top: item.y - (item.size.height * widget.map.background.pixelsPerMeter) / 2,
+                                    child: GestureDetector(
+                                      onTap: () async {
+                                        if(contextMenuController.isShown) {
+                                          contextMenuController.remove();
                                         }
-                                        else {
-                                          currentMovement!.segments.add(
-                                              MovementPathSegment(
-                                                start: currentMovement!.last!.end,
-                                                end: pos,
-                                              )
-                                          );
-                                        }
-                                      });
-                                    },
-                                    onPanUpdate: !canMove ? null : (DragUpdateDetails? details) {
-                                      if(details == null) return;
 
-                                      var target = Offset(
-                                          item.x + details.delta.dx,
-                                          item.y + details.delta.dy
-                                      );
+                                        if(selectable) {
+                                          var distance = widget.map.distances
+                                            .between(
+                                              widget
+                                                .map
+                                                .items[currentSelectRequestMessage!
+                                                .entityId]!,
+                                              item,
+                                            );
 
-                                      if(
-                                          target.dx > 0
-                                          && target.dx <= widget.map.background.imageWidth
-                                          && target.dy > 0
-                                          && target.dy <= widget.map.background.imageHeight
-                                      ) {
-                                        if(currentMovement?.last != null) {
-                                          var prevEnd = currentMovement!.last!.end;
-                                          currentMovement!.last!.end += details.delta;
-                                          var maxLength =
-                                            item.movementDistance
-                                            * (currentMovementRequestMessage?.distanceMultiplier ?? 1.0)
-                                            * widget.map.background.pixelsPerMeter;
-
-                                          if(currentMovement!.length > maxLength) {
-                                            currentMovement!.last!.end = prevEnd;
+                                          if (distance == null) {
+                                            await displayErrorDialog(
+                                              context,
+                                              "Distance non calculée",
+                                              "Impossible de déterminer la distance à la cible",
+                                            );
                                             return;
                                           }
 
+                                          SessionMessageBusClient.instance
+                                            ?.sendResponse(
+                                              currentSelectRequestMessage!,
+                                              SessionSelectTargetResult(
+                                                entityId: item.id,
+                                                distance:
+                                                  distance /
+                                                  widget
+                                                    .map
+                                                    .background
+                                                    .pixelsPerMeter,
+                                              ),
+                                            );
+
                                           setState(() {
-                                            // no-op, but required to trigger
-                                            // a redraw of the path
+                                            currentSelectRequestMessage = null;
+                                            currentSelectRequestHighlightShape = null;
                                           });
+
+                                          return;
+                                        }
+                                      },
+                                      onSecondaryTapUp: (TapUpDetails details) {
+                                        contextMenuController.show(
+                                          context: context,
+                                          contextMenuBuilder: (BuildContext context) {
+                                            var buttons = itemWidget.contextActions()
+                                              .map(
+                                                (MapItemContextMenuAction a) =>
+                                                  ContextMenuButtonItem(
+                                                    onPressed: () {
+                                                      a.activate(context);
+                                                    },
+                                                    label: a.label,
+                                                  ),
+                                              ).toList();
+
+                                            buttons.add(
+                                              ContextMenuButtonItem(
+                                                onPressed: () {
+                                                  ContextMenuController.removeAny();
+                                                  widget.map.removeItem(item);
+                                                },
+                                                label: 'Supprimer de la carte'
+                                              )
+                                            );
+
+                                            return AdaptiveTextSelectionToolbar.buttonItems(
+                                              anchors: TextSelectionToolbarAnchors(primaryAnchor: details.globalPosition),
+                                              buttonItems: buttons,
+                                            );
+                                          }
+                                        );
+                                      },
+                                      onPanStart: !canMove ? null : (DragStartDetails? details) {
+                                        if(details == null) return;
+                                        if(widget.map.freeMovementEnabled) {
+                                          currentMovingItem = item;
+                                          return;
                                         }
 
-                                        moveItemTo(
-                                          item,
-                                          item.x + details.delta.dx,
-                                          item.y + details.delta.dy
+                                        var renderBox = interactiveViewerKey.currentContext!.findRenderObject() as RenderBox;
+                                        var pos = transformationController.toScene(
+                                          renderBox.globalToLocal(details.globalPosition)
                                         );
-                                      }
-                                    },
-                                    onPanEnd: !canMove ? null : (DragEndDetails? details) {
-                                      if(widget.map.freeMovementEnabled && currentMovingItem != null) {
-                                        widget.map.distances.updateFrom(currentMovingItem!);
-                                        currentMovingItem = null;
-                                      }
-                                    },
-                                    child: child,
-                                  ),
-                                );
-                              }
-                            ),
-                          if(currentSelectRequestHighlightShape != null)
-                            Positioned.fill(
-                              child: _MapHighlightOverlay(
-                                shapes: [
-                                  currentSelectRequestHighlightShape!
-                                ],
-                              )
-                            ),
-                        ],
-                      );
-                    }
-                  );
-                }
+
+                                        setState(() {
+                                          if(currentMovement == null || currentMovement!.last == null) {
+                                            currentMovement = MovementPath(
+                                                segments: <MovementPathSegment>[
+                                                  MovementPathSegment(
+                                                    start: pos,
+                                                    end: pos,
+                                                  ),
+                                                ]
+                                            );
+                                          }
+                                          else {
+                                            currentMovement!.segments.add(
+                                                MovementPathSegment(
+                                                  start: currentMovement!.last!.end,
+                                                  end: pos,
+                                                )
+                                            );
+                                          }
+                                        });
+                                      },
+                                      onPanUpdate: !canMove ? null : (DragUpdateDetails? details) {
+                                        if(details == null) return;
+
+                                        var target = Offset(
+                                            item.x + details.delta.dx,
+                                            item.y + details.delta.dy
+                                        );
+
+                                        if(
+                                            target.dx > 0
+                                            && target.dx <= widget.map.background.imageWidth
+                                            && target.dy > 0
+                                            && target.dy <= widget.map.background.imageHeight
+                                        ) {
+                                          if(currentMovement?.last != null) {
+                                            var prevEnd = currentMovement!.last!.end;
+                                            currentMovement!.last!.end += details.delta;
+                                            var maxLength =
+                                              item.movementDistance
+                                              * (currentMovementRequestMessage?.distanceMultiplier ?? 1.0)
+                                              * widget.map.background.pixelsPerMeter;
+
+                                            if(currentMovement!.length > maxLength) {
+                                              currentMovement!.last!.end = prevEnd;
+                                              return;
+                                            }
+
+                                            setState(() {
+                                              // no-op, but required to trigger
+                                              // a redraw of the path
+                                            });
+                                          }
+
+                                          moveItemTo(
+                                            item,
+                                            item.x + details.delta.dx,
+                                            item.y + details.delta.dy
+                                          );
+                                        }
+                                      },
+                                      onPanEnd: !canMove ? null : (DragEndDetails? details) {
+                                        if(widget.map.freeMovementEnabled && currentMovingItem != null) {
+                                          widget.map.distances.updateFrom(currentMovingItem!);
+                                          currentMovingItem = null;
+                                        }
+                                      },
+                                      child: Tooltip(
+                                        message: item.label,
+                                        child: itemWidget,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              ),
+                            if(currentSelectRequestHighlightShape != null)
+                              Positioned.fill(
+                                child: _MapHighlightOverlay(
+                                  shapes: [
+                                    currentSelectRequestHighlightShape!
+                                  ],
+                                )
+                              ),
+                          ],
+                        );
+                      }
+                    );
+                  }
+                ),
               ),
             );
           }

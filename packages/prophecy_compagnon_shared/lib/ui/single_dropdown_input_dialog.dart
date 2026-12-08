@@ -17,7 +17,17 @@
 
 import 'package:material_ui/material_ui.dart';
 
-class SingleDropdownInputDialog extends StatelessWidget {
+class SingleDropdownInputDialogEntry {
+  SingleDropdownInputDialogEntry({
+    required this.label,
+    required this.data,
+  });
+
+  final String label;
+  final dynamic data;
+}
+
+class SingleDropdownInputDialog extends StatefulWidget {
   SingleDropdownInputDialog({
     super.key,
     required this.title,
@@ -27,25 +37,40 @@ class SingleDropdownInputDialog extends StatelessWidget {
 
   final String title;
   final String label;
-  final List<String> entries;
+  final List<SingleDropdownInputDialogEntry> entries;
 
-  final TextEditingController _controller = TextEditingController();
+  @override
+  State<SingleDropdownInputDialog> createState() => _SingleDropdownInputDialogState();
+}
+
+class _SingleDropdownInputDialogState extends State<SingleDropdownInputDialog> {
+  dynamic selected;
 
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
     return AlertDialog(
-      title: Text(title),
+      title: Text(widget.title),
       content: Form(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownMenu(
-              dropdownMenuEntries: entries.map((String e) => DropdownMenuEntry(value: e, label: e)).toList(),
+              dropdownMenuEntries: widget.entries
+                .map(
+                  (SingleDropdownInputDialogEntry e) => DropdownMenuEntry(
+                    value: e.data,
+                    label: e.label
+                  )
+                ).toList(),
               requestFocusOnTap: true,
-              label: Text(label),
-              controller: _controller,
+              label: Text(widget.label),
+              onSelected: (dynamic d) {
+                setState(() {
+                  selected = d;
+                });
+              },
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12.0),
@@ -60,9 +85,8 @@ class SingleDropdownInputDialog extends StatelessWidget {
                   ),
                   const SizedBox(width: 12.0),
                   ElevatedButton(
-                    onPressed: () {
-                      if(_controller.text.isEmpty) return;
-                      Navigator.of(context).pop(_controller.text);
+                    onPressed: selected == null ? null : () {
+                      Navigator.of(context).pop(selected);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.colorScheme.primary,

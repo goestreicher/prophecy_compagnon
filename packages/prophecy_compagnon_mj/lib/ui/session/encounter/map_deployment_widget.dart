@@ -96,7 +96,9 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
             widget.onEntityDeployed?.call(id);
           },
           onEntityRemoved: (String id) {
-            widget.map.items.remove(id);
+            if(widget.map.items[id] != null) {
+              widget.map.removeItem(widget.map.items[id]!);
+            }
             deployedPcs.remove(id);
             widget.onEntityRemoved?.call(id);
           },
@@ -130,7 +132,9 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
         },
         onEntityRemoved: (String id) {
           setState(() {
-            widget.map.items.remove(id);
+            if(widget.map.items[id] != null) {
+              widget.map.removeItem(widget.map.items[id]!);
+            }
             additionalNpcs.removeWhere((EntityBase e) => e.id == id);
             deployedNpcs.remove(id);
             widget.onEntityRemoved?.call(id);

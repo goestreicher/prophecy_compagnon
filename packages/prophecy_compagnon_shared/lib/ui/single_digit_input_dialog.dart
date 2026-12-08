@@ -23,7 +23,7 @@ class SingleDigitInputDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.label,
-    initialValue,
+    int? initialValue,
     this.minValue,
     this.maxValue,
   })

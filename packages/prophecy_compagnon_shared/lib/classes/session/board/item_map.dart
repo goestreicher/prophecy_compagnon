@@ -64,6 +64,13 @@ class SessionBoardItemMap extends SessionBoardItem {
   @override get removable =>
     (encounter == null || encounter!.status == SessionEncounterStatus.finished);
 
+  void removeItem(SessionMapItem item) {
+    distances.remove(item);
+    items.remove(item.id);
+    encounter?.removeNpc(item.id);
+    encounter?.removePlayerCharacter(item.id);
+  }
+
   factory SessionBoardItemMap.fromJson(Map<String, dynamic> json) {
     var session = GameSession.instance;
     if(session == null) {
