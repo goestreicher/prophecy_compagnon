@@ -28,7 +28,7 @@ class SingleDropdownInputDialogEntry {
 }
 
 class SingleDropdownInputDialog extends StatefulWidget {
-  SingleDropdownInputDialog({
+  const SingleDropdownInputDialog({
     super.key,
     required this.title,
     required this.label,
@@ -66,6 +66,7 @@ class _SingleDropdownInputDialogState extends State<SingleDropdownInputDialog> {
                 ).toList(),
               requestFocusOnTap: true,
               label: Text(widget.label),
+              expandedInsets: EdgeInsets.zero,
               onSelected: (dynamic d) {
                 setState(() {
                   selected = d;

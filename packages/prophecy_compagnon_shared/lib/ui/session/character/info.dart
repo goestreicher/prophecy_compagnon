@@ -16,11 +16,11 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/info/view_actions.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/info/view_attributes.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/info/view_injuries.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/status_widget.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/info/view_actions.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/info/view_attributes.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/info/view_injuries.dart';
 
 class SessionCharacterInfoWidget extends StatefulWidget {
   const SessionCharacterInfoWidget({
@@ -63,6 +63,7 @@ class _SessionCharacterInfoWidgetState extends State<SessionCharacterInfoWidget>
           children: [
             IntrinsicWidth(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 spacing: 16.0,
                 children: [
                   Padding(

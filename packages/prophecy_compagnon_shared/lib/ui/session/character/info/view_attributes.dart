@@ -21,6 +21,7 @@ import 'package:prophecy_compagnon_shared/classes/human_character.dart';
 import 'package:prophecy_compagnon_shared/ui/character/base/display_secondary_attributes_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/base/display_abilities_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/base/display_attributes_widget.dart';
+import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
 
 class SessionCharacterInfoViewAttributes extends StatelessWidget {
   const SessionCharacterInfoViewAttributes({
@@ -32,30 +33,32 @@ class SessionCharacterInfoViewAttributes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 200.0,
-      child: Column(
-        spacing: 16.0,
+    var theme = Theme.of(context);
+
+    return WidgetGroupContainer(
+      title: Text('Attributs'),
+      titleBackgroundColor: theme.colorScheme.surfaceContainerLow,
+      borderColor: theme.colorScheme.surfaceContainerHighest,
+      child: Wrap(
+        spacing: 32.0,
+        runSpacing: 16.0,
         children: [
           EntityDisplayAbilitiesWidget(
-            entity: character
+            entity: character,
+            withBorder: false,
+            expand: false,
           ),
-          Row(
-            spacing: 8.0,
-            children: [
-              Expanded(
-                child: EntityDisplayAttributesWidget(
-                  entity: character
-                ),
-              ),
-              if(character is HumanCharacter)
-                Expanded(
-                  child: CharacterDisplaySecondaryAttributesWidget(
-                    character: character as HumanCharacter,
-                  ),
-                ),
-            ],
+          EntityDisplayAttributesWidget(
+            entity: character,
+            withBorder: false,
+            expand: false,
           ),
+          if(character is HumanCharacter)
+            CharacterDisplaySecondaryAttributesWidget(
+              character: character as HumanCharacter,
+              withBorder: false,
+              expand: false,
+            ),
         ],
       ),
     );

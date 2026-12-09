@@ -16,8 +16,6 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/prepare_skill_throw.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/skill_throw_common.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/skill_family.dart';
@@ -25,6 +23,8 @@ import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/session/dice_throw_history_entry.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/ui/custom_icons.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/prepare_skill_throw.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/skill_throw_common.dart';
 import 'package:prophecy_compagnon_shared/ui/session/entity_dice_throw_dialog.dart';
 
 class SkillThrowMenuWidget extends StatefulWidget {

@@ -16,7 +16,6 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/prepare_opposition_throw.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
@@ -26,6 +25,7 @@ import 'package:prophecy_compagnon_shared/classes/session/dice_throw_history_ent
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart';
 import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/prepare_opposition_throw.dart';
 import 'package:prophecy_compagnon_shared/ui/session/entity_dice_throw_dialog.dart';
 
 class EffectsMenuWidget extends StatefulWidget {

@@ -174,7 +174,7 @@ class EntityInjuries {
       _$EntityInjuriesToJson(this);
 }
 
-class InjuryManager {
+class InjuryManager with ChangeNotifier {
   InjuryManager({
     required List<InjuryLevel> levels,
     InjuryManager? source,
@@ -362,6 +362,7 @@ class InjuryManager {
         if(_injuries.containsKey(type) && _injuries[type]!.length > capacity) {
           _injuries[type]!.removeRange(capacity-1, _injuries[type]!.length);
         }
+        notifyListeners();
         return;
       }
     }
@@ -395,6 +396,8 @@ class InjuryManager {
           properties: properties,
         )
       );
+
+      notifyListeners();
     }
 
     return level.type;
@@ -456,6 +459,8 @@ class InjuryManager {
       }
       currentLevel = nextLevel;
     }
+
+    notifyListeners();
   }
 
   void heal(Injury type, { InflictedInjury? injury }) {
@@ -472,6 +477,8 @@ class InjuryManager {
     if(_injuries[type]!.isEmpty) {
       _injuries.remove(type);
     }
+
+    notifyListeners();
   }
 
   bool isDead() {
@@ -519,8 +526,11 @@ class InjuryManager {
         }
       }
 
-      for(var i in toRemove) {
-        entry.value.remove(i);
+      if(toRemove.isNotEmpty) {
+        for (var i in toRemove) {
+          entry.value.remove(i);
+        }
+        notifyListeners();
       }
     }
   }

@@ -16,7 +16,6 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/skill_throw_common.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_entity_base/ability.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/abilities.dart';
@@ -27,6 +26,7 @@ import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/num_input_widget.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/skill_throw_common.dart';
 
 class PrepareOppositionThrowResult {
   PrepareOppositionThrowResult({

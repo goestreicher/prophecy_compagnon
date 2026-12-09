@@ -280,8 +280,7 @@ class _MapActionWidgetState extends State<_MapActionWidget> {
                                             .between(
                                               widget
                                                 .map
-                                                .items[currentSelectRequestMessage!
-                                                .entityId]!,
+                                                .items[currentSelectRequestMessage!.entityId]!,
                                               item,
                                             );
 

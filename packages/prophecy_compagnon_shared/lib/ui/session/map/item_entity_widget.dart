@@ -20,6 +20,7 @@ import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/generic_image.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/info.dart';
 import 'package:prophecy_compagnon_shared/ui/session/map/item_context_menu_action.dart';
 import 'package:prophecy_compagnon_shared/ui/session/map/item_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/single_digit_input_dialog.dart';
@@ -59,10 +60,28 @@ class SessionMapItemEntityWidget extends SessionMapItemWidget {
   }
 
   @override
-  bool get hasContextActions => true;
-
-  @override
   List<MapItemContextMenuAction> contextActions() => [
+    MapItemContextMenuAction(
+      label: 'Informations',
+      onSelected: (BuildContext context) async {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(4.0),
+            ),
+            insetPadding: EdgeInsets.zero,
+            backgroundColor: Colors.transparent,
+            child: SizedBox(
+              width: 650,
+              child: SessionCharacterInfoWidget(
+                character: item.entity,
+              ),
+            ),
+          )
+        );
+      }
+    ),
     MapItemContextMenuAction(
       label: 'Infliger des dommages',
       onSelected: (BuildContext context) async {

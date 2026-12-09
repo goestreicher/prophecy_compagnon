@@ -49,6 +49,7 @@ class SingleDigitInputDialog extends StatelessWidget {
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8.0,
               children: [
                 IconButton(
                   onPressed: () {
@@ -59,8 +60,7 @@ class SingleDigitInputDialog extends StatelessWidget {
                   },
                   icon: const Icon(Icons.remove),
                 ),
-                SizedBox(
-                  width: 60.0,
+                Expanded(
                   child: TextFormField(
                     controller: _controller,
                     textAlign: TextAlign.center,

@@ -24,11 +24,13 @@ class WidgetGroupContainer extends StatelessWidget {
     super.key,
     this.title,
     this.titleBackgroundColor,
+    this.borderColor,
     required this.child,
   });
 
   final Widget? title;
   final Color? titleBackgroundColor;
+  final Color? borderColor;
   final Widget child;
 
   @override
@@ -40,40 +42,39 @@ class WidgetGroupContainer extends StatelessWidget {
       titleWidgetSize = measureWidgetOffscreen(title!);
     }
 
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.only(top: (titleWidgetSize.height / 2)),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              padding: EdgeInsets.fromLTRB(8.0, 8.0 + (titleWidgetSize.height / 2), 8.0, 8.0),
-              decoration: BoxDecoration(
-                border: const GradientBoxBorder(
-                  width: 1.5,
-                  gradient: LinearGradient(
-                    colors: [Colors.black54, Colors.transparent],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.0, 0.8]
-                  )
-                ),
-                borderRadius: BorderRadius.circular(5.0),
-              ),
-              child: child,
-            ),
-            if(title != null)
-              Positioned(
-                top: -(titleWidgetSize.height / 2),
-                left: 12,
-                child: Container(
-                  color: titleBackgroundColor ?? theme.colorScheme.surfaceBright,
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: title,
+    return Padding(
+      padding: EdgeInsets.only(top: (titleWidgetSize.height / 2)),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            padding: EdgeInsets.fromLTRB(8.0, 8.0 + (titleWidgetSize.height / 2), 8.0, 8.0),
+            decoration: BoxDecoration(
+              border: GradientBoxBorder(
+                strokeAlign: BorderSide.strokeAlignCenter,
+                width: 1.5,
+                gradient: LinearGradient(
+                  colors: [(borderColor ?? Colors.black54), (borderColor ?? Colors.black54), Colors.white.withAlpha(0)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.6, 0.8]
                 )
               ),
-          ],
-        ),
+              borderRadius: BorderRadius.circular(5.0),
+            ),
+            child: child,
+          ),
+          if(title != null)
+            Positioned(
+              top: -(titleWidgetSize.height / 2),
+              left: 12,
+              child: Container(
+                color: titleBackgroundColor ?? theme.colorScheme.surfaceBright,
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: title,
+              )
+            ),
+        ],
       ),
     );
   }

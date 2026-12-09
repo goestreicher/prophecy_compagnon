@@ -74,26 +74,29 @@ class _DiceThrowMenuWidgetState extends State<DiceThrowMenuWidget> {
       child: Row(
         spacing: 8.0,
         children: [
-          DropdownMenu(
-            label: widget.label == null ? null : Text(
-              widget.label!,
+          Expanded(
+            child: DropdownMenu(
+              label: widget.label == null ? null : Text(
+                widget.label!,
+              ),
+              textStyle: theme.textTheme.bodySmall,
+              inputDecorationTheme: const InputDecorationTheme(
+                border: OutlineInputBorder(),
+                isCollapsed: true,
+                constraints: BoxConstraints(maxHeight: 36.0),
+                contentPadding: EdgeInsets.all(12.0),
+              ),
+              expandedInsets: EdgeInsets.zero,
+              onSelected: (DiceThrowMenuItem? i) {
+                setState(() {
+                  selected = i;
+                });
+              },
+              dropdownMenuEntries: widget.items.map(
+                  (DiceThrowMenuItem i) => DropdownMenuEntry(value: i, label: i.label)
+                )
+                .toList(),
             ),
-            textStyle: theme.textTheme.bodySmall,
-            inputDecorationTheme: const InputDecorationTheme(
-              border: OutlineInputBorder(),
-              isCollapsed: true,
-              constraints: BoxConstraints(maxHeight: 36.0),
-              contentPadding: EdgeInsets.all(12.0),
-            ),
-            onSelected: (DiceThrowMenuItem? i) {
-              setState(() {
-                selected = i;
-              });
-            },
-            dropdownMenuEntries: widget.items.map(
-                (DiceThrowMenuItem i) => DropdownMenuEntry(value: i, label: i.label)
-              )
-              .toList(),
           ),
           IconButton(
             onPressed: widget.entities.isEmpty || selected == null ? null : () async {

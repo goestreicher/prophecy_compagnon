@@ -21,40 +21,60 @@ import 'package:prophecy_compagnon_shared/ui/entity/base/attribute_display_widge
 import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
 
 class EntityDisplayAbilitiesWidget extends StatelessWidget {
-  const EntityDisplayAbilitiesWidget({ super.key, required this.entity });
+  const EntityDisplayAbilitiesWidget({
+    super.key,
+    required this.entity,
+    this.withBorder = true,
+    this.expand = true,
+  });
 
   final EntityBase entity;
+  final bool withBorder;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
-    return WidgetGroupContainer(
-      child: Row(
-        spacing: 12.0,
-        children: [
-          Expanded(
-            child: Column(
-              spacing: 8.0,
-              children: [
-                AttributeDisplayWidget(name: 'FOR', value: entity.abilities.force),
-                AttributeDisplayWidget(name: 'INT', value: entity.abilities.intelligence),
-                AttributeDisplayWidget(name: 'COO', value: entity.abilities.coordination),
-                AttributeDisplayWidget(name: 'PRÉ', value: entity.abilities.presence),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Column(
-              spacing: 8.0,
-              children: [
-                AttributeDisplayWidget(name: 'RÉS', value: entity.abilities.resistance),
-                AttributeDisplayWidget(name: 'VOL', value: entity.abilities.volonte),
-                AttributeDisplayWidget(name: 'PER', value: entity.abilities.perception),
-                AttributeDisplayWidget(name: 'EMP', value: entity.abilities.empathie),
-              ],
-            ),
-          ),
-        ],
-      )
+    Widget colOne = Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8.0,
+      children: [
+        AttributeDisplayWidget(name: 'FOR', value: entity.abilities.force),
+        AttributeDisplayWidget(name: 'INT', value: entity.abilities.intelligence),
+        AttributeDisplayWidget(name: 'COO', value: entity.abilities.coordination),
+        AttributeDisplayWidget(name: 'PRÉ', value: entity.abilities.presence),
+      ],
     );
+    if(expand) {
+      colOne = Expanded(child: colOne);
+    }
+
+    Widget colTwo = Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8.0,
+      children: [
+        AttributeDisplayWidget(name: 'RÉS', value: entity.abilities.resistance),
+        AttributeDisplayWidget(name: 'VOL', value: entity.abilities.volonte),
+        AttributeDisplayWidget(name: 'PER', value: entity.abilities.perception),
+        AttributeDisplayWidget(name: 'EMP', value: entity.abilities.empathie),
+      ],
+    );
+    if(expand) {
+      colTwo = Expanded(child: colTwo);
+    }
+
+    Widget ret = Row(
+      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+      spacing: 12.0,
+      children: [
+        colOne,
+        colTwo,
+      ],
+    );
+
+    if(withBorder) {
+      ret = WidgetGroupContainer(child: ret);
+    }
+
+    return ret;
   }
 }

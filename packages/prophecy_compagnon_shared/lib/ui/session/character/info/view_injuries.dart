@@ -35,6 +35,7 @@ class SessionCharacterInfoViewInjuries extends StatelessWidget {
     return WidgetGroupContainer(
       title: Text('Blessures'),
       titleBackgroundColor: theme.colorScheme.surfaceContainerLow,
+      borderColor: theme.colorScheme.surfaceContainerHighest,
       child: EntityInjuryManagerWidget(
         manager: character.injuries.manager,
       ),

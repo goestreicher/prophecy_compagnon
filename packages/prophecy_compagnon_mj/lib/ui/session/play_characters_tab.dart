@@ -15,13 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/info.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/dice_throw_menu.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/shared_dice_throw_items.dart';
 import 'package:prophecy_compagnon_mj/ui/session/dice_throw_history_widget.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/info.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/dice_throw_menu.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/shared_dice_throw_items.dart';
 import 'package:provider/provider.dart';
 
 class PlayCharactersPage extends StatefulWidget {
@@ -36,230 +38,41 @@ class PlayCharactersPage extends StatefulWidget {
 class _PlayCharactersPageState extends State<PlayCharactersPage> {
   final List<EntityBase> selected = <EntityBase>[];
 
+  void onEntitySelected(EntityBase e, bool s) {
+    if(s && !selected.contains(e)) {
+      selected.add(e);
+    }
+    else if(!s) {
+      selected.remove(e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
     var session = context.read<GameSession>();
 
-    var pcWidgets = <Widget>[];
-    for(var pc in session.table.players) {
-      pcWidgets.add(
-        IntrinsicWidth(
-          child: Row(
-            children: [
-              Checkbox(
-                value: selected.contains(pc),
-                onChanged: (bool? v) {
-                  if(v == null) return;
-          
-                  setState(() {
-                    v ? selected.add(pc) : selected.remove(pc);
-                  });
-                }
-              ),
-              Expanded(
-                child: SessionCharacterInfoWidget(
-                  character: pc,
-                ),
-              ),
-            ],
-          ),
-        )
-      );
-    }
-    var pcWidget = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16.0,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: const Divider(
-                indent: 16.0,
-                endIndent: 16.0,
-              )
-            ),
-            Checkbox(
-              value: session.table.players
-                  .every((EntityBase pc) => selected.contains(pc)),
-              onChanged: (bool? v) {
-                if(v == null) return;
-
-                setState(() {
-                  for(var e in session.table.players) {
-                    if(v && !selected.contains(e)) {
-                      selected.add(e);
-                    }
-                    else if(!v && selected.contains(e)) {
-                      selected.remove(e);
-                    }
-                  }
-                });
-              }
-            ),
-            Text('PJs'),
-            Expanded(
-              child: const Divider(
-                indent: 16.0,
-                endIndent: 16.0,
-              )
-            ),
-          ],
-        ),
-        Wrap(
-          spacing: 16.0,
-          children: pcWidgets,
-        )
-      ],
+    var pcWidget = _EntitiesInfoWidget(
+      title: 'PJs',
+      entities: session.table.players,
+      onSelected: onEntitySelected,
     );
 
     Widget? encounterNpcWidget;
-    var encounterNpcWidgets = <Widget>[];
-    for(var npc in (session.encounter.value?.npcs ?? <EntityBase>[])) {
-      encounterNpcWidgets.add(
-        IntrinsicWidth(
-          child: Row(
-            children: [
-              Checkbox(
-                value: selected.contains(npc),
-                onChanged: (bool? v) {
-                  if(v == null) return;
-          
-                  setState(() {
-                    v ? selected.add(npc) : selected.remove(npc);
-                  });
-                }
-              ),
-              Expanded(
-                child: SessionCharacterInfoWidget(
-                  character: npc,
-                ),
-              ),
-            ],
-          ),
-        )
-      );
-    }
-    if(encounterNpcWidgets.isNotEmpty) {
-      encounterNpcWidget = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16.0,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: const Divider(
-                  indent: 16.0,
-                  endIndent: 16.0,
-                )
-              ),
-              Checkbox(
-                value: (session.encounter.value?.npcs ?? <EntityBase>[])
-                    .every((EntityBase npc) => selected.contains(npc)),
-                onChanged: (bool? v) {
-                  if(v == null) return;
-
-                  setState(() {
-                    for(var e in (session.encounter.value?.npcs ?? <EntityBase>[])) {
-                      if(v && !selected.contains(e)) {
-                        selected.add(e);
-                      }
-                      else if(!v && selected.contains(e)) {
-                        selected.remove(e);
-                      }
-                    }
-                  });
-                }
-              ),
-              Text('PNJ de la rencontre'),
-              Expanded(
-                child: const Divider(
-                  indent: 16.0,
-                  endIndent: 16.0,
-                )
-              ),
-            ],
-          ),
-          Wrap(
-            spacing: 16.0,
-            children: encounterNpcWidgets,
-          ),
-        ],
+    if((session.encounter.value?.npcs ?? <EntityBase>[]).isNotEmpty) {
+      encounterNpcWidget = _EntitiesInfoWidget(
+        title: 'PNJs de la rencontre',
+        entities: session.encounter.value!.npcs,
+        onSelected: onEntitySelected,
       );
     }
 
     Widget? scenarioNpcWidget;
-    var scenarioNpcWidgets = <Widget>[];
-    for(var npc in (session.scenario?.entities() ?? <EntityBase>[])) {
-      scenarioNpcWidgets.add(
-        IntrinsicWidth(
-          child: Row(
-            children: [
-              Checkbox(
-                value: selected.contains(npc),
-                onChanged: (bool? v) {
-                  if(v == null) return;
-          
-                  setState(() {
-                    v ? selected.add(npc) : selected.remove(npc);
-                  });
-                }
-              ),
-              Expanded(
-                child: SessionCharacterInfoWidget(
-                  character: npc,
-                ),
-              ),
-            ],
-          ),
-        )
-      );
-    }
-    if(scenarioNpcWidgets.isNotEmpty) {
-      scenarioNpcWidget = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16.0,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: const Divider(
-                  indent: 16.0,
-                  endIndent: 16.0,
-                )
-              ),
-              Checkbox(
-                value: (session.scenario?.entities() ?? <EntityBase>[])
-                    .every((EntityBase npc) => selected.contains(npc)),
-                onChanged: (bool? v) {
-                  if(v == null) return;
-
-                  setState(() {
-                    for(var e in (session.scenario?.entities() ?? <EntityBase>[])) {
-                      if(v && !selected.contains(e)) {
-                        selected.add(e);
-                      }
-                      else if(!v && selected.contains(e)) {
-                        selected.remove(e);
-                      }
-                    }
-                  });
-                }
-              ),
-              Text('PNJ du scénario'),
-              Expanded(
-                child: const Divider(
-                  indent: 16.0,
-                  endIndent: 16.0,
-                )
-              ),
-            ],
-          ),
-          Wrap(
-            spacing: 16.0,
-            children: scenarioNpcWidgets,
-          ),
-        ],
+    if((session.scenario?.entities() ?? <EntityBase>[]).isNotEmpty) {
+      scenarioNpcWidget = _EntitiesInfoWidget(
+        title: 'PNJs du scénario',
+        entities: session.scenario!.entities().toList(),
+        onSelected: onEntitySelected,
       );
     }
 
@@ -276,19 +89,25 @@ class _PlayCharactersPageState extends State<PlayCharactersPage> {
                   child: Row(
                     spacing: 8.0,
                     children: [
-                      DiceThrowMenuWidget(
-                        label: 'Jets communs',
-                        entities: selected,
-                        items: [
-                          ...sharedDiceThrowItems['perception']!,
-                          ...sharedDiceThrowItems['discretion']!,
-                          ...sharedDiceThrowItems['luck']!,
-                        ],
+                      SizedBox(
+                        width: 300,
+                        child: DiceThrowMenuWidget(
+                          label: 'Jets communs',
+                          entities: selected,
+                          items: [
+                            ...sharedDiceThrowItems['perception']!,
+                            ...sharedDiceThrowItems['discretion']!,
+                            ...sharedDiceThrowItems['luck']!,
+                          ],
+                        ),
                       )
                     ],
                   ),
                 ),
-                pcWidget,
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: pcWidget,
+                ),
                 ?encounterNpcWidget,
                 ?scenarioNpcWidget,
               ],
@@ -307,6 +126,144 @@ class _PlayCharactersPageState extends State<PlayCharactersPage> {
             child: DiceThrowHistoryWidget(),
           ),
         )
+      ],
+    );
+  }
+}
+
+class _EntitiesInfoWidget extends StatefulWidget {
+  const _EntitiesInfoWidget({
+    required this.title,
+    required this.entities,
+    required this.onSelected,
+  });
+
+  final String title;
+  final List<EntityBase> entities;
+  final void Function(EntityBase, bool) onSelected;
+  final int maxCardsPerRun = 2;
+  final double horizontalSpacing = 16.0;
+  final double verticalSpacing = 12.0;
+  final double singleCardMinWidth = 400.0;
+
+  @override
+  State<_EntitiesInfoWidget> createState() => _EntitiesInfoWidgetState();
+}
+
+class _EntitiesInfoWidgetState extends State<_EntitiesInfoWidget> {
+  final List<EntityBase> selected = <EntityBase>[];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16.0,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: const Divider(
+                indent: 16.0,
+                endIndent: 16.0,
+              )
+            ),
+            Checkbox(
+              value: widget.entities.every(
+                (EntityBase e) => selected.contains(e)
+              ),
+              onChanged: (bool? v) {
+                if(v == null) return;
+
+                setState(() {
+                  for(var e in widget.entities) {
+                    if(v && !selected.contains(e)) {
+                      selected.add(e);
+                      widget.onSelected(e, true);
+                    }
+                    else if(!v && selected.contains(e)) {
+                      selected.remove(e);
+                      widget.onSelected(e, false);
+                    }
+                  }
+                });
+              }
+            ),
+            Text(widget.title),
+            Expanded(
+              child: const Divider(
+                indent: 16.0,
+                endIndent: 16.0,
+              )
+            ),
+          ],
+        ),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            var singleCardWidth = constraints.maxWidth / widget.maxCardsPerRun
+              - (widget.horizontalSpacing * (widget.maxCardsPerRun - 1));
+            if(singleCardWidth < widget.singleCardMinWidth) {
+              singleCardWidth = max(widget.singleCardMinWidth, constraints.maxWidth);
+            }
+
+            return Wrap(
+              spacing: widget.horizontalSpacing,
+              runSpacing: widget.verticalSpacing,
+              children: [
+                for(var e in widget.entities)
+                  SizedBox(
+                    width: singleCardWidth,
+                    child: _EntityInfoWrapper(
+                      entity: e,
+                      selected: selected.contains(e),
+                      onSelected: (bool s) {
+                        setState(() {
+                          if(s) {
+                            selected.add(e);
+                          }
+                          else {
+                            selected.remove(e);
+                          }
+                          widget.onSelected(e, s);
+                        });
+                      }
+                    ),
+                  )
+              ],
+            );
+          }
+        )
+      ],
+    );
+  }
+}
+
+class _EntityInfoWrapper extends StatelessWidget {
+  const _EntityInfoWrapper({
+    required this.entity,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final EntityBase entity;
+  final bool selected;
+  final void Function(bool) onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Checkbox(
+          value: selected,
+          onChanged: (bool? v) {
+            if(v == null) return;
+            onSelected(v);
+          }
+        ),
+        Expanded(
+          child: SessionCharacterInfoWidget(
+            character: entity,
+          ),
+        ),
       ],
     );
   }

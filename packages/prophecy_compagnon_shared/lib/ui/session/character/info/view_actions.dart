@@ -16,12 +16,12 @@
  */
 
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/ability_throw_menu.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/dice_throw_menu.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/effects_menu.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/shared_dice_throw_items.dart';
-import 'package:prophecy_compagnon_mj/ui/session/character/menus/skill_throw_menu.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/ability_throw_menu.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/dice_throw_menu.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/effects_menu.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/shared_dice_throw_items.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/skill_throw_menu.dart';
 import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
 
 class SessionCharacterInfoViewActions extends StatelessWidget {
@@ -39,7 +39,9 @@ class SessionCharacterInfoViewActions extends StatelessWidget {
     return WidgetGroupContainer(
       title: Text('Actions'),
       titleBackgroundColor: theme.colorScheme.surfaceContainerLow,
+      borderColor: theme.colorScheme.surfaceContainerHighest,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16.0,
         children: [

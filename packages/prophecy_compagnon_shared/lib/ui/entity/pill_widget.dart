@@ -18,6 +18,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/generic_image.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/icon_builder.dart';
@@ -72,24 +73,53 @@ class EntityPillWidget extends StatelessWidget {
           }
 
           return GenericImageWidget(
-              image: snapshot.data!
+            image: snapshot.data!
           );
         },
       );
     }
 
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.green, width: borderWidth),
-        borderRadius: BorderRadius.circular(max(width, height) / 2),
-        color: Colors.white,
-      ),
+    return ListenableBuilder(
+      listenable: entity.injuries.manager,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(max(width, height)/2 - borderWidth/2),
         child: imageWidget,
       ),
+      builder: (BuildContext context, Widget? child) {
+        Color borderColor = Colors.green;
+        if(entity.injuries.manager.isDead()) {
+          borderColor = Colors.black;
+        }
+        else if(entity.injuries.manager.getHighestInjuryLevel() != null) {
+          var injury = entity.injuries.manager.getHighestInjuryLevel()!;
+          switch(injury) {
+            case Injury.ignore:
+              break;
+            case Injury.scratch:
+              borderColor = Colors.lime;
+            case Injury.light:
+              borderColor = Colors.yellow;
+            case Injury.grave:
+            case Injury.injured:
+              borderColor = Colors.orange;
+            case Injury.fatal:
+              borderColor = Colors.red;
+            case Injury.death:
+              borderColor = Colors.purple;
+          }
+        }
+
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            border: Border.all(color: borderColor, width: borderWidth),
+            borderRadius: BorderRadius.circular(max(width, height) / 2),
+            color: Colors.white,
+          ),
+          child: child,
+        );
+      }
     );
   }
 }
