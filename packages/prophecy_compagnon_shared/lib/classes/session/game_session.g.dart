@@ -8,6 +8,7 @@ part of 'game_session.dart';
 
 GameSession _$GameSessionFromJson(Map<String, dynamic> json) => GameSession(
   uuid: json['uuid'] as String?,
+  master: json['master'] as String?,
   table: GameTable.fromJson(json['table'] as Map<String, dynamic>),
   scenario: json['scenario'] == null
       ? null
@@ -30,6 +31,7 @@ GameSession _$GameSessionFromJson(Map<String, dynamic> json) => GameSession(
 Map<String, dynamic> _$GameSessionToJson(GameSession instance) =>
     <String, dynamic>{
       'uuid': instance.uuid,
+      'master': instance.master,
       'table': instance.table.toJson(),
       'scenario': instance.scenario?.toJson(),
       'start_date': instance.startDate.toJson(),

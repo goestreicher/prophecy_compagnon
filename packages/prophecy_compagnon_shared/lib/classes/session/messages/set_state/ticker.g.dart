@@ -10,6 +10,7 @@ SessionTickerEventMessage _$SessionTickerEventMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionTickerEventMessage(
+        uuid: json['uuid'] as String?,
         event: TickerEvent.fromJson(json['event'] as Map<String, dynamic>),
       )
       ..source = json['source'] as String?
@@ -21,6 +22,7 @@ SessionTickerEventMessage _$SessionTickerEventMessageFromJson(
 Map<String, dynamic> _$SessionTickerEventMessageToJson(
   SessionTickerEventMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

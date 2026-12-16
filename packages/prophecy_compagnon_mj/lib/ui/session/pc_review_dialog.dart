@@ -17,7 +17,6 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/player_character.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/responses/action/pc_review_result.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/edit_armor_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/edit_clothes_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/edit_jewels_widget.dart';
@@ -118,9 +117,9 @@ class _PlayerCharacterReviewDialogState extends State<PlayerCharacterReviewDialo
             if(!context.mounted) return;
 
             Navigator.of(context).pop(
-              SessionPlayerCharacterReviewResult(
-                selected: charactersPresent,
-              )
+              charactersPresent
+                .map((PlayerCharacter pc) => pc.id)
+                .toList()
             );
           },
           style: ElevatedButton.styleFrom(

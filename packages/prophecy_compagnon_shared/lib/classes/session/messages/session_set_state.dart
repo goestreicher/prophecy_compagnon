@@ -20,6 +20,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/session_messa
 
 abstract class SessionSetStateMessage extends SessionMessage {
   SessionSetStateMessage({
+    super.uuid,
     super.source,
     required super.destination,
     super.hasResponse = false,

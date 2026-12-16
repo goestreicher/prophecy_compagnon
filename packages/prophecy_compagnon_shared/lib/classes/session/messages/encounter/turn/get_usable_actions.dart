@@ -17,12 +17,14 @@
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/session_encounter_turn.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
 part 'get_usable_actions.g.dart';
 
 @JsonSerializable()
 class SessionEncounterTurnGetUsableActions extends SessionEncounterTurnMessage {
   SessionEncounterTurnGetUsableActions({
+    super.uuid,
     super.source,
     required super.destination,
     required this.entityId,
@@ -39,4 +41,54 @@ class SessionEncounterTurnGetUsableActions extends SessionEncounterTurnMessage {
 
   factory SessionEncounterTurnGetUsableActions.fromJson(Map<String, dynamic> json) =>
       _$SessionEncounterTurnGetUsableActionsFromJson(json);
+}
+
+@JsonSerializable()
+class SessionEncounterTurnUsableActionEntry {
+  SessionEncounterTurnUsableActionEntry({
+    required this.entityId,
+    required this.rank,
+    required this.uuid,
+  });
+
+  final String entityId;
+  final int rank;
+  final String uuid;
+
+  factory SessionEncounterTurnUsableActionEntry.fromJson(Map<String, dynamic> json) =>
+      _$SessionEncounterTurnUsableActionEntryFromJson(json);
+
+  Map<String, dynamic> toJson() =>
+      _$SessionEncounterTurnUsableActionEntryToJson(this);
+}
+
+@JsonSerializable()
+class SessionEncounterTurnGetUsableActionsResponse extends SessionMessageResponse {
+  SessionEncounterTurnGetUsableActionsResponse({
+    super.uuid,
+    super.source,
+    required super.destination,
+    required super.ack,
+    super.statusMessage,
+    required this.actionUuids,
+  })
+    : super(status: SessionMessageResponseStatus.accepted);
+
+  SessionEncounterTurnGetUsableActionsResponse.fromRequest({
+    super.uuid,
+    required super.request,
+    super.source,
+    super.statusMessage,
+    required this.actionUuids,
+  })
+    : super.fromRequest(status: SessionMessageResponseStatus.accepted);
+
+  final List<String> actionUuids;
+
+  @override
+  Map<String, dynamic> sessionMessageToJson() =>
+      _$SessionEncounterTurnGetUsableActionsResponseToJson(this);
+
+  factory SessionEncounterTurnGetUsableActionsResponse.fromJson(Map<String, dynamic> json) =>
+      _$SessionEncounterTurnGetUsableActionsResponseFromJson(json);
 }

@@ -23,6 +23,7 @@ part 'action_planning.g.dart';
 @JsonSerializable()
 class SessionEncounterTurnActionPlanningStart extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnActionPlanningStart({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,
@@ -39,6 +40,7 @@ class SessionEncounterTurnActionPlanningStart extends SessionEncounterTurnAction
 @JsonSerializable()
 class SessionEncounterTurnActionPlanningEnd extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnActionPlanningEnd({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,

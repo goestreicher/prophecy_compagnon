@@ -11,6 +11,9 @@ import "package:prophecy_compagnon_shared/classes/session/messages/encounter/tur
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/select_actions.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_action_rank.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/management/client_init.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/management/connection_status.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/management/join_request.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/management/request_master.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/map/get_movement_path.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/map/select_target.dart";
@@ -18,6 +21,8 @@ import "package:prophecy_compagnon_shared/classes/session/messages/session_messa
 import "package:prophecy_compagnon_shared/classes/session/messages/set_state/board.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/set_state/ticker.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_deploy.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_remove.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_position_status.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_property_status.dart";
 
@@ -28,8 +33,18 @@ void registerSessionMessages() {
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
+    "SessionActionDiceThrowResponse",
+    (Map<String, dynamic> json) => SessionActionDiceThrowResponse.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
     "SessionStartPlayerCharacterReview",
     (Map<String, dynamic> json) => SessionStartPlayerCharacterReview.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionPlayerCharacterReviewResponse",
+    (Map<String, dynamic> json) => SessionPlayerCharacterReviewResponse.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
@@ -63,6 +78,11 @@ void registerSessionMessages() {
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEncounterTurnGetUsableActionsResponse",
+    (Map<String, dynamic> json) => SessionEncounterTurnGetUsableActionsResponse.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
     "SessionEncounterTurnMarkActionExecuted",
     (Map<String, dynamic> json) => SessionEncounterTurnMarkActionExecuted.fromJson(json),
   );
@@ -73,6 +93,11 @@ void registerSessionMessages() {
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEncounterTurnSelectActionsResponse",
+    (Map<String, dynamic> json) => SessionEncounterTurnSelectActionsResponse.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
     "SessionEncounterTurnSetActionRankMessage",
     (Map<String, dynamic> json) => SessionEncounterTurnSetActionRankMessage.fromJson(json),
   );
@@ -80,6 +105,31 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionEncounterTurnSetCombatActionMessage",
     (Map<String, dynamic> json) => SessionEncounterTurnSetCombatActionMessage.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionClientInit",
+    (Map<String, dynamic> json) => SessionClientInit.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionClientInitResponse",
+    (Map<String, dynamic> json) => SessionClientInitResponse.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionClientJoined",
+    (Map<String, dynamic> json) => SessionClientJoined.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionClientDisconnected",
+    (Map<String, dynamic> json) => SessionClientDisconnected.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionJoinRequest",
+    (Map<String, dynamic> json) => SessionJoinRequest.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
@@ -98,6 +148,11 @@ void registerSessionMessages() {
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
+    "SessionMapGetMovementPathResponse",
+    (Map<String, dynamic> json) => SessionMapGetMovementPathResponse.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
     "SessionMapSelectTarget",
     (Map<String, dynamic> json) => SessionMapSelectTarget.fromJson(json),
   );
@@ -105,6 +160,11 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionMapCancelSelectTarget",
     (Map<String, dynamic> json) => SessionMapCancelSelectTarget.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionMapSelectTargetResponse",
+    (Map<String, dynamic> json) => SessionMapSelectTargetResponse.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
@@ -140,6 +200,16 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionEntityUnapplyEffectMessage",
     (Map<String, dynamic> json) => SessionEntityUnapplyEffectMessage.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEntityMapDeployMessage",
+    (Map<String, dynamic> json) => SessionEntityMapDeployMessage.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEntityMapRemoveMessage",
+    (Map<String, dynamic> json) => SessionEntityMapRemoveMessage.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(

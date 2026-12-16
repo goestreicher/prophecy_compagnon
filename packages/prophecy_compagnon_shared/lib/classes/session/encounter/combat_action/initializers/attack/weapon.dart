@@ -29,7 +29,6 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_actio
 import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/map/select_target.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/responses/action/select_target_result.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
 
@@ -86,8 +85,10 @@ class ActionInitializerWeapon extends ActionInitializer {
       return;
     }
 
-    var r = (targetResponse.data as SessionSelectTargetResult?);
-    if(r == null || GameSession.instance!.entity(r.entityId) == null) {
+    if(
+        targetResponse is! SessionMapSelectTargetResponse
+        || GameSession.instance!.entity(targetResponse.entityId) == null
+    ) {
       await displayErrorDialog(
         context,
         'Pas de cible sélectionnée',
@@ -97,7 +98,7 @@ class ActionInitializerWeapon extends ActionInitializer {
       return;
     }
 
-    var target = GameSession.instance?.entity(r.entityId);
+    var target = GameSession.instance?.entity(targetResponse.entityId);
     if(target == null) {
       await displayErrorDialog(
         context,

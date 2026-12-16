@@ -15,9 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:prophecy_compagnon_shared/classes/storage/storage.dart';
+import 'package:prophecy_compagnon_shared/ui/settings/communication.dart';
+import 'package:prophecy_compagnon_shared/ui/settings/export.dart';
+import 'package:prophecy_compagnon_shared/classes/settings/settings.dart';
+import 'package:restart_app/restart_app.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({ super.key });
@@ -27,76 +29,57 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool isWorking = false;
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Center(
+        Align(
+          alignment: AlignmentGeometry.topCenter,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8.0, 12.0, 8.0, 0.0),
-            child: Column(
-              spacing: 16.0,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 16.0,
-                  children: [
-                    ElevatedButton.icon(
-                      label: const Text('Exporter les données'),
-                      icon: Icon(Icons.download),
-                      onPressed: () async {
-                        setState(() {
-                          isWorking = true;
-                        });
-                        await FilePicker.saveFile(
-                          fileName: 'prophecy-compagnon-mj-export.zip',
-                          bytes: await DataStorage.instance.export(),
-                        );
-                        setState(() {
-                          isWorking = false;
-                        });
-                      },
-                    ),
-                    ElevatedButton.icon(
-                      label: const Text('Importer une sauvegarde'),
-                      icon: Icon(Icons.publish),
-                      onPressed: () async {
-                        var result = await FilePicker.pickFile(
-                          type: FileType.custom,
-                          allowedExtensions: ['zip'],
-                        );
-                        if(!context.mounted) return;
-                        if(result == null) return;
-
-                        setState(() {
-                          isWorking = true;
-                        });
-                        await DataStorage.instance.import(await result.readAsBytes());
-                        setState(() {
-                          isWorking = false;
-                        });
-                      },
-                    ),
-                  ],
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 600,
                 ),
-              ],
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    spacing: 16.0,
+                    children: [
+                      SettingsCommunicationWidget(),
+                      Divider(),
+                      SettingsExportWidget(
+                        exportPrefix: 'prophecy-compagnon-mj',
+                        onRestored: () async {
+                          await Restart.restartApp();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-        if(isWorking)
-          const Opacity(
-            opacity: 0.6,
-            child: ModalBarrier(
-              dismissible: false,
-              color: Colors.black,
-            ),
-          ),
-        if(isWorking)
-          const Center(
-            child: CircularProgressIndicator()
-          ),
+        Positioned(
+          top: 16.0,
+          right: 16.0,
+          child: IconButton.filled(
+            icon: const Icon(Icons.save),
+            padding: const EdgeInsets.all(12.0),
+            tooltip: 'Sauvegarder',
+            onPressed: () async {
+              if(formKey.currentState!.validate()) {
+                formKey.currentState!.save();
+                await AppSettingsStore().save(AppSettings.instance!);
+                await Restart.restartApp();
+              }
+            },
+          )
+        )
       ],
     );
   }

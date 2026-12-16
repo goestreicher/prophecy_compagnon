@@ -11,6 +11,7 @@ _$SessionEncounterTurnAssignCombatActionMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEncounterTurnAssignCombatActionMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
         actionUuid: json['action_uuid'] as String,
@@ -25,6 +26,7 @@ _$SessionEncounterTurnAssignCombatActionMessageFromJson(
 Map<String, dynamic> _$SessionEncounterTurnAssignCombatActionMessageToJson(
   SessionEncounterTurnAssignCombatActionMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,
@@ -39,6 +41,7 @@ _$SessionEncounterTurnUnassignCombatActionMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEncounterTurnUnassignCombatActionMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
         actionUuid: json['action_uuid'] as String,
@@ -50,6 +53,7 @@ _$SessionEncounterTurnUnassignCombatActionMessageFromJson(
 Map<String, dynamic> _$SessionEncounterTurnUnassignCombatActionMessageToJson(
   SessionEncounterTurnUnassignCombatActionMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

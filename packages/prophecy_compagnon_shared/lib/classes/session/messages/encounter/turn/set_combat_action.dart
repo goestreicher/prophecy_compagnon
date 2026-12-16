@@ -24,6 +24,7 @@ part 'set_combat_action.g.dart';
 @JsonSerializable()
 class SessionEncounterTurnSetCombatActionMessage extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnSetCombatActionMessage({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,

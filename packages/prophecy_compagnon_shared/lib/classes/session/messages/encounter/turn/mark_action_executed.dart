@@ -23,6 +23,7 @@ part 'mark_action_executed.g.dart';
 @JsonSerializable()
 class SessionEncounterTurnMarkActionExecuted extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnMarkActionExecuted({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,

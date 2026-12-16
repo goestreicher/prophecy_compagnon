@@ -23,6 +23,7 @@ part 'set_action_rank.g.dart';
 @JsonSerializable()
 class SessionEncounterTurnSetActionRankMessage extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnSetActionRankMessage({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,

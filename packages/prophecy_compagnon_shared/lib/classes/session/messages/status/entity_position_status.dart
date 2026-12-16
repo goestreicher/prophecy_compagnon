@@ -23,6 +23,7 @@ part 'entity_position_status.g.dart';
 @JsonSerializable()
 class SessionEntityPositionStatusMessage extends SessionEntityMapStatusMessage {
   SessionEntityPositionStatusMessage({
+    super.uuid,
     super.source,
     super.broadcastIncludesSelf,
     required super.entityId,

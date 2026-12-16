@@ -19,6 +19,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/session_messa
 
 abstract class SessionActionMessage extends SessionMessage {
   SessionActionMessage({
+    super.uuid,
     super.source,
     required super.destination,
     super.hasResponse,

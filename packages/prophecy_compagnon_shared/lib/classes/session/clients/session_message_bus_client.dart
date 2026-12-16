@@ -17,11 +17,12 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/management/client_init.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_set_state.dart';
-import 'package:prophecy_compagnon_shared/classes/session/session_message_bus.dart';
 import 'package:uuid/uuid.dart';
 
 class SessionMessageBusClientException implements Exception {
@@ -34,30 +35,38 @@ class SessionMessageBusClientException implements Exception {
 }
 
 abstract class SessionMessageBusClient {
-  SessionMessageBusClient()
+  SessionMessageBusClient({
+    this.onDisconnected,
+  })
     : uuid = Uuid().v4().toString(),
       stream = StreamController<SessionMessage>.broadcast(),
+      connected = ValueNotifier<bool>(false),
       _responses = <String, SessionMessageResponse?>{},
-      _responseCallbacks = <String, SessionMessageResponseCallback>{}
-  {
-    SessionMessageBus.instance
-      .subscribe(uuid)
-      .listen((SessionMessage m) => _sessionMessageReceived(m));
-  }
+      _responseCallbacks = <String, SessionMessageResponseCallback>{};
 
   static SessionMessageBusClient? instance;
 
-  Future<GameSession?> connect();
+  Future<GameSession?> connect(Map<String, dynamic> configuration);
+  Future<void> disconnect();
+  void publishToPeers(SessionMessage m);
 
   final String uuid;
   final StreamController<SessionMessage> stream;
+  final ValueNotifier<bool> connected;
+  final void Function()? onDisconnected;
   final Map<String, SessionMessageResponse?> _responses;
   final Map<String, SessionMessageResponseCallback> _responseCallbacks;
+
+  bool get isMaster => _session?.master == uuid;
 
   GameSession? get session => _session;
   set session(GameSession? s) {
     if(_session != null) {
-      // TODO: disconnect or throw?
+      throw(
+        SessionMessageBusClientException(
+          'Une session est déjà connectée'
+        )
+      );
     }
 
     if(s != null) {
@@ -67,22 +76,28 @@ abstract class SessionMessageBusClient {
   GameSession? _session;
 
   // TODO: implement entities control
-  String clientControlling(String entityId) =>
-      SessionMessageBus.instance.master ?? SessionMessage.masterIdentifier;
+  String clientControlling(String entityId) => SessionMessage.masterIdentifier;
 
   bool controlling(String entityId) =>
       clientControlling(entityId) == uuid;
 
   void publish(SessionMessage m) {
+    if(session == null && m is! SessionClientInit) {
+      throw SessionMessageBusClientException('Pas de session en cours');
+    }
+
     m.source = uuid;
 
     // Shortcut for internal process communications: do not go back to the
     // central message bus
     if(m.destination == uuid) {
-      _sessionMessageReceived(m);
+      onSessionMessageReceived(m);
     }
     else {
-      SessionMessageBus.instance.publish(m);
+      if(m.destination == SessionMessage.broadcast && m.broadcastIncludesSelf) {
+        onSessionMessageReceived(m);
+      }
+      publishToPeers(m);
     }
   }
 
@@ -107,10 +122,8 @@ abstract class SessionMessageBusClient {
         .catchError((Object e) {
           waitDone = true;
           if(e is TimeoutException) {
-            _responses[m.uuid] = SessionMessageResponse(
-              source: m.destination,
-              destination: m.source!,
-              ack: m.uuid,
+            _responses[m.uuid] = SessionMessageResponse.fromRequest(
+              request: m,
               status: SessionMessageResponseStatus.timeout,
             );
           }
@@ -138,30 +151,8 @@ abstract class SessionMessageBusClient {
     publishAndWaitForResponse(m);
   }
 
-  void sendResponse(
-      SessionMessage m,
-      dynamic data,
-      {
-        SessionMessageResponseStatus status = SessionMessageResponseStatus.accepted,
-        String? statusMessage,
-      }
-  ) {
-    if(!m.hasResponse) {
-      throw ArgumentError("Session message ${m.runtimeType} does not expect a response");
-    }
-
-    var r = SessionMessageResponse(
-      source: m.destination,
-      destination: m.source!,
-      ack: m.uuid,
-      status: status,
-      statusMessage: statusMessage,
-      data: data,
-    );
-    publish(r);
-  }
-
-  void _sessionMessageReceived(SessionMessage m) {
+  @protected
+  void onSessionMessageReceived(SessionMessage m) {
     if(m is SessionSetStateMessage) {
       m.apply(_session!);
     }

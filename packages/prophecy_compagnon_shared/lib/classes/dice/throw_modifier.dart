@@ -15,12 +15,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_matcher.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_modifier_enums.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_result.dart';
-import 'package:prophecy_compagnon_shared/classes/equipment/equipment.dart';
+
+part 'throw_modifier.g.dart';
+
+typedef DiceThrowModifierJsonFactory = DiceThrowModifier Function(Map<String, dynamic>);
 
 abstract class DiceThrowModifier {
   const DiceThrowModifier({
@@ -53,6 +57,21 @@ abstract class DiceThrowModifier {
 
   String get id => '${type.name}.${family.name}.$suffix';
 
+  Map<String, dynamic> diceThrowModifierToJson();
+
+  factory DiceThrowModifier.fromJson(Map<String, dynamic> json) {
+    if(!json.containsKey('_type')) {
+      throw(ArgumentError('Missing "_type" key in JSON'));
+    }
+    return _modifierFactories[json['_type']]!(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    var ret = diceThrowModifierToJson();
+    ret['_type'] = runtimeType.toString();
+    return ret;
+  }
+
   DiceThrowModifier? buildOverrideModifier({ required DiceThrowEvaluation evaluation }) {
     DiceThrowModifier? ret;
 
@@ -71,8 +90,15 @@ abstract class DiceThrowModifier {
 
     return ret;
   }
+
+  static void registerDiceThrowModifierJsonFactory(String name, DiceThrowModifierJsonFactory factory) =>
+      _modifierFactories[name] = factory;
+
+  static final Map<String, DiceThrowModifierJsonFactory> _modifierFactories =
+      <String, DiceThrowModifierJsonFactory>{};
 }
 
+@JsonSerializable()
 class GenericDiceThrowModifier extends DiceThrowModifier {
   const GenericDiceThrowModifier({
     super.target,
@@ -92,8 +118,16 @@ class GenericDiceThrowModifier extends DiceThrowModifier {
 
   @override
   String get suffix => name;
+
+  @override
+  Map<String, dynamic> diceThrowModifierToJson() =>
+      _$GenericDiceThrowModifierToJson(this);
+
+  factory GenericDiceThrowModifier.fromJson(Map<String, dynamic> json) =>
+      _$GenericDiceThrowModifierFromJson(json);
 }
 
+@JsonSerializable()
 class EquipmentDiceThrowModifier extends DiceThrowModifier {
   const EquipmentDiceThrowModifier({
     super.target,
@@ -106,15 +140,23 @@ class EquipmentDiceThrowModifier extends DiceThrowModifier {
     super.valueOverrideDiceThrowRequest,
     super.valueOverrideValidResults,
     super.valueOverride,
-    required this.equipment,
+    required this.equipmentIdentifier,
   });
 
-  final Equipment equipment;
+  final String equipmentIdentifier;
 
   @override
-  String get suffix => '${equipment.runtimeType.toString()}.${equipment.uuid()}';
+  String get suffix => equipmentIdentifier;
+
+  @override
+  Map<String, dynamic> diceThrowModifierToJson() =>
+      _$EquipmentDiceThrowModifierToJson(this);
+
+  factory EquipmentDiceThrowModifier.fromJson(Map<String, dynamic> json) =>
+      _$EquipmentDiceThrowModifierFromJson(json);
 }
 
+@JsonSerializable()
 class AdvantageDiceThrowModifier extends DiceThrowModifier {
   const AdvantageDiceThrowModifier({
     super.target,
@@ -134,8 +176,16 @@ class AdvantageDiceThrowModifier extends DiceThrowModifier {
 
   @override
   String get suffix => advantageSuffix;
+
+  @override
+  Map<String, dynamic> diceThrowModifierToJson() =>
+      _$AdvantageDiceThrowModifierToJson(this);
+
+  factory AdvantageDiceThrowModifier.fromJson(Map<String, dynamic> json) =>
+      _$AdvantageDiceThrowModifierFromJson(json);
 }
 
+@JsonSerializable()
 class DisadvantageDiceThrowModifier extends DiceThrowModifier {
   const DisadvantageDiceThrowModifier({
     super.target,
@@ -155,4 +205,11 @@ class DisadvantageDiceThrowModifier extends DiceThrowModifier {
 
   @override
   String get suffix => disadvantageSuffix;
+
+  @override
+  Map<String, dynamic> diceThrowModifierToJson() =>
+      _$DisadvantageDiceThrowModifierToJson(this);
+
+  factory DisadvantageDiceThrowModifier.fromJson(Map<String, dynamic> json) =>
+      _$DisadvantageDiceThrowModifierFromJson(json);
 }

@@ -22,11 +22,11 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_actio
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action/initializers/action_initializer.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action_type.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_action.dart';
+import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/assign_combat_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/get_usable_actions.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/map/get_movement_path.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/responses/action/movement_path_result.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
@@ -76,47 +76,65 @@ class ActionInitializerMovementRun extends ActionInitializer {
         );
       }
 
-      if(usableActionsResponse.data != null) {
-        var actions = (usableActionsResponse.data as List<SessionEncounterEntityAction>)
-            .where((SessionEncounterEntityAction a) => a.canBeUsedFor(CombatActionType.movement));
+      if(usableActionsResponse is! SessionEncounterTurnGetUsableActionsResponse) {
+        throw(
+          ActionInitializerException(
+            title: "Actions utilisable invalides",
+            message:
+              "La réponse à la demande d'actions utilisables est invalide ("
+              "${usableActionsResponse.runtimeType}), impossible de "
+              "planifier l'action"
+          )
+        );
+      }
 
-        for(var a in actions) {
-          var assignResponse = await messageBus.publishAndWaitForResponse(
-            SessionEncounterTurnAssignCombatActionMessage(
-              destination: SessionMessage.masterIdentifier,
-              actionUuid: a.uuid,
-              combatAction: CombatActionAssignedMovement(
-                entityId: a.entity.id,
-                rank: a.rank,
-                movementType: CombatActionMovementType.run,
-                distanceMultiplier: 2.0,
-              ),
-            )
+      var actions = GameSession
+          .instance!
+          .encounter
+          .value!
+          .currentTurn!
+          .filteredActions(
+            (SessionEncounterEntityAction a) =>
+                usableActionsResponse.actionUuids.contains(a.uuid)
+                && a.canBeUsedFor(CombatActionType.movement)
           );
 
-          if(assignResponse.status != SessionMessageResponseStatus.accepted) {
-            for(var aa in assignedActions) {
-              messageBus.publish(
-                SessionEncounterTurnUnassignCombatActionMessage(
-                  destination: SessionMessage.masterIdentifier,
-                  actionUuid: aa.uuid,
-                )
-              );
-            }
+      for(var a in actions) {
+        var assignResponse = await messageBus.publishAndWaitForResponse(
+          SessionEncounterTurnAssignCombatActionMessage(
+            destination: SessionMessage.masterIdentifier,
+            actionUuid: a.uuid,
+            combatAction: CombatActionAssignedMovement(
+              entityId: a.entity.id,
+              rank: a.rank,
+              movementType: CombatActionMovementType.run,
+              distanceMultiplier: 2.0,
+            ),
+          )
+        );
 
-            throw(
-              ActionInitializerException(
-                title: "Demande d'assignation d'action non acceptée",
-                message:
-                  "La demande d'assignation pour l'action de rang ${a.rank} n'a "
-                  "pas été acceptée (statut ${assignResponse.status}), "
-                  "impossible de planifier l'action"
+        if(assignResponse.status != SessionMessageResponseStatus.accepted) {
+          for(var aa in assignedActions) {
+            messageBus.publish(
+              SessionEncounterTurnUnassignCombatActionMessage(
+                destination: SessionMessage.masterIdentifier,
+                actionUuid: aa.uuid,
               )
             );
           }
 
-          assignedActions.add(a);
+          throw(
+            ActionInitializerException(
+              title: "Demande d'assignation d'action non acceptée",
+              message:
+                "La demande d'assignation pour l'action de rang ${a.rank} n'a "
+                "pas été acceptée (statut ${assignResponse.status}), "
+                "impossible de planifier l'action"
+            )
+          );
         }
+
+        assignedActions.add(a);
       }
     }
 
@@ -154,8 +172,7 @@ class ActionInitializerMovementRun extends ActionInitializer {
       return;
     }
 
-    var r = (pathResponse.data as SessionMovementPathResult?);
-    if(r == null || r.path.isEmpty || r.path.length == 0.0) {
+    if(pathResponse is! SessionMapGetMovementPathResponse) {
       for(var a in assignedActions) {
         messageBus.publish(
           SessionEncounterTurnUnassignCombatActionMessage(
@@ -183,9 +200,9 @@ class ActionInitializerMovementRun extends ActionInitializer {
           movementType: CombatActionMovementType.run,
           distanceMultiplier: 2.0,
           rank: action.rank,
-          mapId: r.mapId,
+          mapId: pathResponse.mapId,
           entityId: action.entity.id,
-          path: r.path,
+          path: pathResponse.path,
         )
       )
     );

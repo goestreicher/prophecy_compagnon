@@ -18,12 +18,14 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_action_type.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/session_encounter_turn.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
 part 'select_actions.g.dart';
 
 @JsonSerializable()
 class SessionEncounterTurnSelectActions extends SessionEncounterTurnMessage {
   SessionEncounterTurnSelectActions({
+    super.uuid,
     super.source,
     required super.destination,
     required this.description,
@@ -54,4 +56,35 @@ class SessionEncounterTurnSelectActions extends SessionEncounterTurnMessage {
 
   factory SessionEncounterTurnSelectActions.fromJson(Map<String, dynamic> json) =>
       _$SessionEncounterTurnSelectActionsFromJson(json);
+}
+
+@JsonSerializable()
+class SessionEncounterTurnSelectActionsResponse extends SessionMessageResponse {
+  SessionEncounterTurnSelectActionsResponse({
+    super.uuid,
+    super.source,
+    required super.destination,
+    required super.ack,
+    super.statusMessage,
+    required this.actionUuids,
+  })
+    : super(status: SessionMessageResponseStatus.accepted);
+
+  SessionEncounterTurnSelectActionsResponse.fromRequest({
+    super.uuid,
+    required super.request,
+    super.source,
+    super.statusMessage,
+    required this.actionUuids,
+  })
+    : super.fromRequest(status: SessionMessageResponseStatus.accepted);
+
+  final List<String> actionUuids;
+
+  @override
+  Map<String, dynamic> sessionMessageToJson() =>
+      _$SessionEncounterTurnSelectActionsResponseToJson(this);
+
+  factory SessionEncounterTurnSelectActionsResponse.fromJson(Map<String, dynamic> json) =>
+      _$SessionEncounterTurnSelectActionsResponseFromJson(json);
 }

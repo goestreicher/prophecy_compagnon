@@ -424,7 +424,8 @@ class _TableEditPageState extends State<TableEditPage> {
                       setState(() {
                         isWorking = true;
                       });
-                      var jsonFull = await table.toJsonFull();
+                      await table.loadPlayers();
+                      var jsonFull = pc.GameTable.toJsonFull(table);
                       var jsonStr = json.encode(jsonFull);
                       setState(() {
                         isWorking = false;

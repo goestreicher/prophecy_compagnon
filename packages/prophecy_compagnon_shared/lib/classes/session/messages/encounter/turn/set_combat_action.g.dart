@@ -11,6 +11,7 @@ _$SessionEncounterTurnSetCombatActionMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEncounterTurnSetCombatActionMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
         actionUuid: json['action_uuid'] as String,
@@ -25,6 +26,7 @@ _$SessionEncounterTurnSetCombatActionMessageFromJson(
 Map<String, dynamic> _$SessionEncounterTurnSetCombatActionMessageToJson(
   SessionEncounterTurnSetCombatActionMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

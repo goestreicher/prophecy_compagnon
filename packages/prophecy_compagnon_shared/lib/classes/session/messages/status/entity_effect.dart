@@ -24,6 +24,7 @@ part 'entity_effect.g.dart';
 
 abstract class SessionEntityEffectMessage extends SessionEntityStatusMessage {
   SessionEntityEffectMessage({
+    super.uuid,
     super.source,
     super.broadcastIncludesSelf,
     required super.entityId,
@@ -33,6 +34,7 @@ abstract class SessionEntityEffectMessage extends SessionEntityStatusMessage {
 @JsonSerializable()
 class SessionEntityAddEffectMessage extends SessionEntityEffectMessage {
   SessionEntityAddEffectMessage({
+    super.uuid,
     super.source,
     super.broadcastIncludesSelf,
     required super.entityId,
@@ -54,6 +56,7 @@ class SessionEntityAddEffectMessage extends SessionEntityEffectMessage {
 @JsonSerializable()
 class SessionEntityUnapplyEffectMessage extends SessionEntityEffectMessage {
   SessionEntityUnapplyEffectMessage({
+    super.uuid,
     super.source,
     super.broadcastIncludesSelf,
     required super.entityId,

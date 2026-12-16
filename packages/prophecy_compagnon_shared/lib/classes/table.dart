@@ -215,17 +215,45 @@ class GameTable {
     }
   }
 
-  Map<String, dynamic> toJson() => _$GameTableToJson(this);
-  factory GameTable.fromJson(Map<String, dynamic> json) => _$GameTableFromJson(json);
+  factory GameTable.fromJson(Map<String, dynamic> json) {
+    var isFullExport = json['_is_full_export'] == true;
+    var players = <PlayerCharacter>[];
+    var summaries = <PlayerCharacterSummary>[];
 
-  Future<Map<String, dynamic>> toJsonFull() async {
-    await loadPlayers();
-    Map<String, dynamic> json = toJson();
+    if(isFullExport) {
+      for (var p in json['players']) {
+        var pc = PlayerCharacter.fromJson(p);
+        players.add(pc);
+        summaries.add(pc.summary);
+      }
+
+      json['players'] = summaries.map((PlayerCharacterSummary s) => s.toJson()).toList();
+    }
+
+    var ret = _$GameTableFromJson(json);
+
+    if(isFullExport) {
+      ret.players.clear();
+      ret.players.addAll(players);
+    }
+
+    return ret;
+  }
+
+  Map<String, dynamic> toJson() =>
+      _$GameTableToJson(this);
+
+  static Map<String, dynamic> toJsonFull(GameTable table) {
+    Map<String, dynamic> json = table.toJson();
+
     List<Map<String, dynamic>> playersFull = <Map<String, dynamic>>[];
-    for(var pc in players) {
+    for(var pc in table.players) {
       playersFull.add(pc.toJson());
     }
+
     json['players'] = playersFull;
+    json['_is_full_export'] = true;
+
     return json;
   }
 }

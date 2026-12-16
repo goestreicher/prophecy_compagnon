@@ -9,6 +9,7 @@ part of 'set_action_rank.dart';
 SessionEncounterTurnSetActionRankMessage
 _$SessionEncounterTurnSetActionRankMessageFromJson(Map<String, dynamic> json) =>
     SessionEncounterTurnSetActionRankMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
         actionUuid: json['action_uuid'] as String,
@@ -21,6 +22,7 @@ _$SessionEncounterTurnSetActionRankMessageFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SessionEncounterTurnSetActionRankMessageToJson(
   SessionEncounterTurnSetActionRankMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

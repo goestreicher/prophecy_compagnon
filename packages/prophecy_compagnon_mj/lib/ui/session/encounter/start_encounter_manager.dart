@@ -89,8 +89,17 @@ class StartEncounterManager {
       return false;
     }
 
-    var selectedCharacters = (reviewResponse.data as List<PlayerCharacter>?);
-    if(selectedCharacters == null || selectedCharacters.isEmpty) {
+    if(reviewResponse is! SessionPlayerCharacterReviewResponse) {
+      await displayErrorDialog(
+        context,
+        "Revue abandonnée",
+        "La réponse à la revue des personnage n'est pas valide (type "
+        "${reviewResponse.runtimeType}), la rencontre est abandonnée",
+      );
+      return false;
+    }
+
+    if(reviewResponse.selected.isEmpty) {
       await displayErrorDialog(
         context,
         "Aucun personnage sélectionné",
@@ -99,6 +108,9 @@ class StartEncounterManager {
       return false;
     }
 
+    var selectedCharacters = reviewResponse.selected
+      .map((String uuid) => session.entity(uuid) as PlayerCharacter)
+      .toList();
     session.encounter.value = await scenarioEncounter.instantiate(
       characters: selectedCharacters,
     );

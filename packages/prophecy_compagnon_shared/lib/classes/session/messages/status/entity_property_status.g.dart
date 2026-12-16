@@ -10,6 +10,7 @@ SessionEntitySetPropertyMessage _$SessionEntitySetPropertyMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEntitySetPropertyMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         broadcastIncludesSelf:
             json['broadcast_includes_self'] as bool? ?? false,
@@ -24,6 +25,7 @@ SessionEntitySetPropertyMessage _$SessionEntitySetPropertyMessageFromJson(
 Map<String, dynamic> _$SessionEntitySetPropertyMessageToJson(
   SessionEntitySetPropertyMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

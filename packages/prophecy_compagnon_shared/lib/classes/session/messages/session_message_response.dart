@@ -33,14 +33,29 @@ enum SessionMessageResponseStatus {
 @JsonSerializable()
 class SessionMessageResponse extends SessionMessage {
   SessionMessageResponse({
-    required super.source,
+    super.uuid,
+    super.source,
     required super.destination,
-    super.hasResponse = false,
     required this.ack,
     required this.status,
+    this.statusMessage
+  })
+    : super(hasResponse: false);
+
+  SessionMessageResponse.fromRequest({
+    super.uuid,
+    required SessionMessage request,
+    super.source,
+    required this.status,
     this.statusMessage,
-    this.data,
-  }) {
+  })
+    : ack = request.uuid,
+      super(destination: request.source!, hasResponse: false)
+  {
+    if(!request.hasResponse) {
+      throw ArgumentError("Session message ${request.runtimeType} does not expect a response");
+    }
+
     if(destination == SessionMessage.broadcast) {
       throw ArgumentError("A message response cannot be broadcast");
     }
@@ -49,7 +64,6 @@ class SessionMessageResponse extends SessionMessage {
   final String ack;
   final SessionMessageResponseStatus status;
   final String? statusMessage;
-  final dynamic data;
 
   @override
   Map<String, dynamic> sessionMessageToJson() =>

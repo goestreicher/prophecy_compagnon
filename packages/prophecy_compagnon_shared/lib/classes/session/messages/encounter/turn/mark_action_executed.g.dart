@@ -9,6 +9,7 @@ part of 'mark_action_executed.dart';
 SessionEncounterTurnMarkActionExecuted
 _$SessionEncounterTurnMarkActionExecutedFromJson(Map<String, dynamic> json) =>
     SessionEncounterTurnMarkActionExecuted(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
         actionUuid: json['action_uuid'] as String,
@@ -20,6 +21,7 @@ _$SessionEncounterTurnMarkActionExecutedFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SessionEncounterTurnMarkActionExecutedToJson(
   SessionEncounterTurnMarkActionExecuted instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

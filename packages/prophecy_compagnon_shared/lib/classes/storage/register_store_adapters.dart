@@ -16,6 +16,7 @@ import "package:prophecy_compagnon_shared/classes/place_map.dart";
 import "package:prophecy_compagnon_shared/classes/player_character.dart";
 import "package:prophecy_compagnon_shared/classes/scenario/scenario.dart";
 import "package:prophecy_compagnon_shared/classes/session/game_session.dart";
+import "package:prophecy_compagnon_shared/classes/settings/settings.dart";
 import "package:prophecy_compagnon_shared/classes/star.dart";
 import "package:prophecy_compagnon_shared/classes/table.dart";
 
@@ -125,6 +126,10 @@ void registerStoreAdapters() {
   DataStorage.registerStoreAdapter(
     GameSessionStore().storeCategory(),
     () => GameSessionStore(),
+  );
+  DataStorage.registerStoreAdapter(
+    AppSettingsStore().storeCategory(),
+    () => AppSettingsStore(),
   );
   DataStorage.registerStoreAdapter(
     StarStore().storeCategory(),

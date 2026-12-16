@@ -201,6 +201,8 @@ class SessionBoardItemMapItems with IterableMixin<MapEntry<String, SessionMapIte
     return ret;
   }
 
+  bool containsKey(String uuid) => _items.containsKey(uuid);
+
   SessionMapItem? operator [](String k) => _items[k];
 
   void operator []=(String k, SessionMapItem v) {

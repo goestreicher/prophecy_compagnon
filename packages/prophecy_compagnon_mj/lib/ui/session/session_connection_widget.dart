@@ -19,6 +19,8 @@ import 'dart:async';
 
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_mj/classes/session/clients/session_message_bus_local_client.dart';
+import 'package:prophecy_compagnon_mj/classes/session/session_message_bus.dart';
 import 'package:prophecy_compagnon_mj/ui/session/pc_review_dialog.dart';
 import 'package:prophecy_compagnon_shared/classes/character/tendencies.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
@@ -27,10 +29,12 @@ import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
 import 'package:prophecy_compagnon_shared/classes/human_character.dart';
 import 'package:prophecy_compagnon_shared/classes/player_character.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
+import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/action/dice_throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/action/start_pc_review.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/responses/action/dice_throw_result.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/responses/action/pc_review_result.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/management/client_init.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/management/connection_status.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/management/join_request.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart';
@@ -44,7 +48,7 @@ class SessionConnectionWidget extends StatefulWidget {
     required this.client,
   });
 
-  final SessionMessageBusClient client;
+  final SessionMessageBusLocalClient client;
 
   @override
   State<SessionConnectionWidget> createState() => _SessionConnectionWidgetState();
@@ -53,6 +57,7 @@ class SessionConnectionWidget extends StatefulWidget {
 class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
   late StreamSubscription<SessionMessage> subscription;
   final Logger logger = Logger('SessionConnectionWidget');
+  OverlayEntry? infoOverlay;
 
   @override
   void initState() {
@@ -67,14 +72,80 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
     super.dispose();
   }
 
+  void dismissInfoOverlay() {
+    infoOverlay?.remove();
+    infoOverlay?.dispose();
+    infoOverlay = null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Icon(Icons.check_circle_outline,);
+    return GestureDetector(
+      onTap: () {
+        var box = context.findRenderObject()! as RenderBox;
+        var pos = box.localToGlobal(Offset(0, 0));
+        var overlayState = Overlay.of(context);
+
+        infoOverlay = OverlayEntry(
+          builder: (BuildContext context) {
+            return Stack(
+              children: [
+                ModalBarrier(
+                  dismissible: true,
+                  onDismiss: () {
+                    dismissInfoOverlay();
+                  },
+                ),
+                Positioned(
+                  top: pos.dy,
+                  left: pos.dx,
+                  child: _SessionStateInfoWidget(
+                    client: widget.client,
+                    onClose: dismissInfoOverlay,
+                  ),
+                ),
+              ],
+            );
+          }
+        );
+
+        overlayState.insert(infoOverlay!);
+      },
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: _SessionConnectionIcon(client: widget.client),
+      ),
+    );
   }
 
   void _onMessage(SessionMessage m) {
     try {
-      if (m is SessionStartPlayerCharacterReview) {
+      if(m is SessionJoinRequest) {
+        _manageJoinRequest(m);
+      }
+      else if(m is SessionClientJoined) {
+        var snack = SnackBar(
+          content: Text('Joueur ${m.displayName} connecté'),
+          behavior: SnackBarBehavior.floating,
+        );
+        ScaffoldMessenger.of(context).showSnackBar(snack);
+      }
+      else if(m is SessionClientDisconnected) {
+        var snack = SnackBar(
+          content: Text('Joueur ${m.displayName} déconnecté'),
+          behavior: SnackBarBehavior.floating,
+        );
+        ScaffoldMessenger.of(context).showSnackBar(snack);
+      }
+      else if(m is SessionClientInit) {
+        widget.client.publish(
+          SessionClientInitResponse.fromRequest(
+            request: m,
+            session: GameSession.instance!,
+          )
+        );
+      }
+      else if (m is SessionStartPlayerCharacterReview) {
         _startPCReview(m);
       }
       else if (m is SessionActionDiceThrowRequestMessage) {
@@ -103,15 +174,66 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
     }
   }
 
+  Future<void> _manageJoinRequest(SessionJoinRequest m) async {
+    var accepted = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => SimpleDialog(
+        title: const Text('Demande pour rejoindre cette session'),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: m.displayName,
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  TextSpan(
+                    text: ' demande à rejoindre cette session',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.of(context, rootNavigator: true).pop(true);
+            },
+            child: const Text('Accepter'),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.of(context, rootNavigator: true).pop(false);
+            },
+            child: const Text('Refuser'),
+          ),
+        ],
+      )
+    );
+
+    if(accepted == null || !accepted) {
+      widget.client.publish(
+        SessionMessageResponse.fromRequest(
+          request: m,
+          status: SessionMessageResponseStatus.rejected,
+        )
+      );
+    }
+    else {
+      widget.client.publish(
+        SessionMessageResponse.fromRequest(
+          request: m,
+          status: SessionMessageResponseStatus.accepted
+        )
+      );
+    }
+  }
+
   Future<void> _startPCReview(SessionStartPlayerCharacterReview m) async {
     if(widget.client.session == null) return;
 
-    var messageBus = SessionMessageBusClient.instance;
-    if(messageBus == null) {
-      throw(SessionMessageBusClientException('No SessionMessageBusClient instance'));
-    }
-
-    var result = await showDialog<SessionPlayerCharacterReviewResult?>(
+    var result = await showDialog<List<String>?>(
       barrierDismissible: false,
       context: context,
       builder: (BuildContext context) => PlayerCharacterReviewDialog(
@@ -119,48 +241,47 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
       ),
     );
 
-    if(result == null || result.selected.isEmpty) {
-      messageBus.sendResponse(
-          m,
-          null,
-          status: SessionMessageResponseStatus.cancelled
-        );
+    if(result == null || result.isEmpty) {
+      widget.client.publish(
+        SessionMessageResponse.fromRequest(
+          request: m,
+          status: SessionMessageResponseStatus.cancelled,
+        )
+      );
       return;
     }
 
-    messageBus.sendResponse(
-        m,
-        result.selected
-      );
+    widget.client.publish(
+      SessionPlayerCharacterReviewResponse.fromRequest(
+        request: m,
+        selected: result
+      )
+    );
   }
 
   Future<void> _doDiceThrow(SessionActionDiceThrowRequestMessage m) async {
     if(widget.client.session == null) return;
 
-    var messageBus = SessionMessageBusClient.instance;
-    if(messageBus == null) {
-      throw(SessionMessageBusClientException('No SessionMessageBusClient instance'));
-    }
-
     var entity = widget.client.session!.entity(m.entityId);
     if(entity == null) {
-      messageBus.sendResponse(
-          m,
-          null,
+      widget.client.publish(
+        SessionMessageResponse.fromRequest(
+          request: m,
           status: SessionMessageResponseStatus.error,
           statusMessage: "Personnage non trouvé",
-        );
+        )
+      );
       return;
     }
 
     if(!m.request.base.canThrow(entity)) {
-      messageBus.sendResponse(
-          m,
-          DiceThrowRequestResult(
-            request: m.request,
-            result: DiceThrowResult(throwImpossible: true),
-          ),
-        );
+      widget.client.publish(
+        SessionActionDiceThrowResponse.fromRequest(
+          request: m,
+          diceThrowRequest: m.request,
+          diceThrowResult: DiceThrowResult(throwImpossible: true)
+        )
+      );
       return;
     }
 
@@ -174,20 +295,21 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
     );
 
     if(result == null || result.isEmpty) {
-      messageBus.sendResponse(
-          m,
-          null,
+      widget.client.publish(
+        SessionMessageResponse.fromRequest(
+          request: m,
           status: SessionMessageResponseStatus.cancelled,
-        );
+        )
+      );
       return;
     }
 
-    messageBus.sendResponse(
-      m,
-      DiceThrowRequestResult(
-        request: result.first.request,
-        result: result.first.result,
-      ),
+    widget.client.publish(
+      SessionActionDiceThrowResponse.fromRequest(
+        request: m,
+        diceThrowRequest: result.first.request,
+        diceThrowResult: result.first.result,
+      )
     );
   }
 
@@ -243,5 +365,139 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
         }
       }
     }
+  }
+}
+
+class _SessionConnectionIcon extends StatelessWidget {
+  const _SessionConnectionIcon({
+    required this.client,
+  });
+
+  final SessionMessageBusLocalClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: client.connected,
+      builder: (BuildContext context, bool connected, Widget? child) =>
+          Icon(
+            connected
+              ? Icons.cloud_done_outlined
+              : Icons.cloud_off_outlined,
+          )
+    );
+  }
+}
+
+class _SessionConnectionStatusHeader extends StatelessWidget {
+  const _SessionConnectionStatusHeader({
+    required this.client,
+  });
+
+  final SessionMessageBusLocalClient client;
+
+  @override
+  Widget build(BuildContext context) {
+    var theme = Theme.of(context);
+
+    return Row(
+      spacing: 8.0,
+      children: [
+        _SessionConnectionIcon(client: client),
+        ValueListenableBuilder(
+          valueListenable: client.connected,
+          builder: (BuildContext context, bool connected, Widget? child) {
+            return Text(
+              connected
+                ? 'Connecté'
+                : 'Déconnecté',
+              style: theme.textTheme.bodyLarge!.copyWith(
+                fontWeight: FontWeight.bold,
+              )
+            );
+          }
+        ),
+      ],
+    );
+  }
+}
+
+class _SessionStateInfoWidget extends StatefulWidget {
+  const _SessionStateInfoWidget({
+    required this.client,
+    required this.onClose,
+  });
+
+  final SessionMessageBusLocalClient client;
+  final void Function() onClose;
+
+  @override
+  State<_SessionStateInfoWidget> createState() => _SessionStateInfoWidgetState();
+}
+
+class _SessionStateInfoWidgetState extends State<_SessionStateInfoWidget> {
+  @override
+  Widget build(BuildContext context) {
+    var connectedClients = widget.client.connectedClients();
+
+    return GestureDetector(
+      onTap: widget.onClose,
+      child: Card(
+        elevation: 4.0,
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: Column(
+            spacing: 8.0,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SessionConnectionStatusHeader(client: widget.client),
+              Text(
+                '${connectedClients.length} clients connectés'
+              ),
+              for(var ci in connectedClients)
+                _SessionClientInfoWidget(
+                  clientInfo: ci,
+                  onDisconnect: () {
+                    setState(() {
+                      widget.client.disconnectClient(ci.uuid);
+                    });
+                  }
+                )
+            ],
+          )
+        ),
+      ),
+    );
+  }
+}
+
+class _SessionClientInfoWidget extends StatelessWidget {
+  const _SessionClientInfoWidget({
+    required this.clientInfo,
+    required this.onDisconnect,
+  });
+
+  final SessionMessageBusConnectedClientInfo clientInfo;
+  final void Function() onDisconnect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 8.0,
+      children: [
+        Text(clientInfo.displayName),
+        Tooltip(
+          message: 'Déconnecter',
+          child: GestureDetector(
+            onTap: onDisconnect,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Icon(Icons.cancel_outlined),
+            ),
+          )
+        )
+      ],
+    );
   }
 }

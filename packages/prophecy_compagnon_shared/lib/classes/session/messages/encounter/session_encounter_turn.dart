@@ -19,6 +19,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/session_actio
 
 abstract class SessionEncounterTurnMessage extends SessionActionMessage {
   SessionEncounterTurnMessage({
+    super.uuid,
     super.source,
     required super.destination,
     super.hasResponse,
@@ -28,6 +29,7 @@ abstract class SessionEncounterTurnMessage extends SessionActionMessage {
 
 abstract class SessionEncounterTurnActionMessage extends SessionEncounterTurnMessage {
   SessionEncounterTurnActionMessage({
+    super.uuid,
     super.source,
     required super.destination,
     super.hasResponse,

@@ -23,6 +23,7 @@ part 'delay_action.g.dart';
 @JsonSerializable()
 class SessionEncounterTurnDelayActionMessage extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnDelayActionMessage({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,

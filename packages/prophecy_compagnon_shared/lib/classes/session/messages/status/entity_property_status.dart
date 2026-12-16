@@ -36,6 +36,7 @@ enum EntityMessageProperty {
 @JsonSerializable()
 class SessionEntitySetPropertyMessage extends SessionEntityStatusMessage {
   SessionEntitySetPropertyMessage({
+    super.uuid,
     super.source,
     super.broadcastIncludesSelf,
     required super.entityId,

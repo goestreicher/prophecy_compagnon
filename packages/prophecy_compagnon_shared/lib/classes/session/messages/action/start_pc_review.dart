@@ -17,12 +17,14 @@
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_action.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
 part 'start_pc_review.g.dart';
 
 @JsonSerializable()
 class SessionStartPlayerCharacterReview extends SessionActionMessage {
   SessionStartPlayerCharacterReview({
+    super.uuid,
     super.source,
     required super.destination,
   });
@@ -33,4 +35,35 @@ class SessionStartPlayerCharacterReview extends SessionActionMessage {
 
   factory SessionStartPlayerCharacterReview.fromJson(Map<String, dynamic> json) =>
       _$SessionStartPlayerCharacterReviewFromJson(json);
+}
+
+@JsonSerializable()
+class SessionPlayerCharacterReviewResponse extends SessionMessageResponse {
+  SessionPlayerCharacterReviewResponse({
+    super.uuid,
+    super.source,
+    required super.destination,
+    required super.ack,
+    super.statusMessage,
+    required this.selected,
+  })
+    : super(status: SessionMessageResponseStatus.accepted);
+
+  SessionPlayerCharacterReviewResponse.fromRequest({
+    super.uuid,
+    required super.request,
+    super.source,
+    super.statusMessage,
+    required this.selected,
+  })
+    : super.fromRequest(status: SessionMessageResponseStatus.accepted);
+
+  final List<String> selected;
+
+  @override
+  Map<String, dynamic> sessionMessageToJson() =>
+      _$SessionPlayerCharacterReviewResponseToJson(this);
+
+  factory SessionPlayerCharacterReviewResponse.fromJson(Map<String, dynamic> json) =>
+      _$SessionPlayerCharacterReviewResponseFromJson(json);
 }

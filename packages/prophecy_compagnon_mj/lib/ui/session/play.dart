@@ -17,13 +17,13 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:prophecy_compagnon_mj/classes/session/clients/session_message_bus_local_client.dart';
 import 'package:prophecy_compagnon_mj/ui/session/play_board_tab.dart';
 import 'package:prophecy_compagnon_mj/ui/session/play_characters_tab.dart';
 import 'package:prophecy_compagnon_mj/ui/session/play_events_tab.dart';
 import 'package:prophecy_compagnon_mj/ui/session/session_connection_widget.dart';
 import 'package:prophecy_compagnon_shared/classes/calendar.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
-import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_local_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/event.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/ticker.dart';
@@ -47,21 +47,28 @@ class SessionPlayPage extends StatefulWidget {
 class _SessionPlayPageState extends State<SessionPlayPage> with SingleTickerProviderStateMixin {
   bool isWorking = false;
   late Future<void> connectionFuture;
-  late SessionMessageBusClient sessionMessageBusClient;
+  late SessionMessageBusLocalClient sessionMessageBusClient;
   GameSession? gameSession;
 
   @override
   void initState() {
     super.initState();
 
-    sessionMessageBusClient = SessionCommandBusLocalClient(
+    sessionMessageBusClient = SessionMessageBusLocalClient(
       sessionUuid: widget.uuid,
     );
     connectionFuture = loadGameSession();
   }
 
+  @override
+  void dispose() {
+    sessionMessageBusClient.disconnect();
+
+    super.dispose();
+  }
+
   Future<void> loadGameSession() async {
-    gameSession = await sessionMessageBusClient.connect();
+    gameSession = await sessionMessageBusClient.connect({});
   }
 
   @override

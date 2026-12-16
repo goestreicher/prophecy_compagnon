@@ -26,6 +26,7 @@ part 'ticker.g.dart';
 @JsonSerializable()
 class SessionTickerEventMessage extends SessionSetStateMessage {
   SessionTickerEventMessage({
+    super.uuid,
     required this.event,
   })
     : super(destination: SessionMessage.broadcast);

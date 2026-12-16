@@ -103,7 +103,7 @@ class ActionInitializerMovementGetUp extends ActionInitializer {
       );
     }
 
-    if(diceThrowResponse.data is! EntityThrowBundle) {
+    if(diceThrowResponse is! SessionActionDiceThrowResponse) {
       throw(
         ActionInitializerException(
           title: "Réponse au jet invalide",
@@ -115,7 +115,11 @@ class ActionInitializerMovementGetUp extends ActionInitializer {
       );
     }
 
-    var bundle = diceThrowResponse as EntityThrowBundle;
+    var bundle = EntityThrowBundle(
+      entity: action.entity,
+      request: diceThrowResponse.diceThrowRequest,
+      result: diceThrowResponse.diceThrowResult
+    );
 
     var evaluation = evaluateDiceThrow(bundle);
 

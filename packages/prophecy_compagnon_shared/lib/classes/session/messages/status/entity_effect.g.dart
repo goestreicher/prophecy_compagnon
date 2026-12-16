@@ -10,6 +10,7 @@ SessionEntityAddEffectMessage _$SessionEntityAddEffectMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEntityAddEffectMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         broadcastIncludesSelf:
             json['broadcast_includes_self'] as bool? ?? false,
@@ -30,6 +31,7 @@ SessionEntityAddEffectMessage _$SessionEntityAddEffectMessageFromJson(
 Map<String, dynamic> _$SessionEntityAddEffectMessageToJson(
   SessionEntityAddEffectMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,
@@ -45,6 +47,7 @@ SessionEntityUnapplyEffectMessage _$SessionEntityUnapplyEffectMessageFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEntityUnapplyEffectMessage(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         broadcastIncludesSelf:
             json['broadcast_includes_self'] as bool? ?? false,
@@ -58,6 +61,7 @@ SessionEntityUnapplyEffectMessage _$SessionEntityUnapplyEffectMessageFromJson(
 Map<String, dynamic> _$SessionEntityUnapplyEffectMessageToJson(
   SessionEntityUnapplyEffectMessage instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

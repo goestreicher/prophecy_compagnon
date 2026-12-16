@@ -54,7 +54,9 @@ class TurnActionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
-    var controlling = SessionMessageBusClient.instance?.controlling(action.entity.id) ?? false;
+    var messageBus = SessionMessageBusClient.instance!;
+    var controlling =
+        (messageBus.controlling(action.entity.id) || messageBus.isMaster);
     var bottomRow = <Widget>[];
 
     if(!action.entity.canAct()) {

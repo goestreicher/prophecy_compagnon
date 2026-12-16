@@ -17,13 +17,16 @@
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
+import 'package:prophecy_compagnon_shared/classes/dice/throw_result.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_action.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
 part 'dice_throw_request.g.dart';
 
 @JsonSerializable()
 class SessionActionDiceThrowRequestMessage extends SessionActionMessage {
   SessionActionDiceThrowRequestMessage({
+    super.uuid,
     super.source,
     required super.destination,
     required this.entityId,
@@ -40,4 +43,38 @@ class SessionActionDiceThrowRequestMessage extends SessionActionMessage {
 
   factory SessionActionDiceThrowRequestMessage.fromJson(Map<String, dynamic> json) =>
       _$SessionActionDiceThrowRequestMessageFromJson(json);
+}
+
+@JsonSerializable()
+class SessionActionDiceThrowResponse extends SessionMessageResponse {
+  SessionActionDiceThrowResponse({
+    super.uuid,
+    super.source,
+    required super.destination,
+    required super.ack,
+    super.statusMessage,
+    required this.diceThrowRequest,
+    required this.diceThrowResult,
+  })
+    : super(status: SessionMessageResponseStatus.accepted);
+
+  SessionActionDiceThrowResponse.fromRequest({
+    super.uuid,
+    required super.request,
+    super.source,
+    super.statusMessage,
+    required this.diceThrowRequest,
+    required this.diceThrowResult,
+  })
+    : super.fromRequest(status: SessionMessageResponseStatus.accepted);
+
+  final DiceThrowRequest diceThrowRequest;
+  final DiceThrowResult diceThrowResult;
+
+  @override
+  Map<String, dynamic> sessionMessageToJson() =>
+      _$SessionActionDiceThrowResponseToJson(this);
+
+  factory SessionActionDiceThrowResponse.fromJson(Map<String, dynamic> json) =>
+      _$SessionActionDiceThrowResponseFromJson(json);
 }

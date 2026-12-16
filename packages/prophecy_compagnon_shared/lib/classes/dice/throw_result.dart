@@ -15,9 +15,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/character/tendencies.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_modifier.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_modifier_enums.dart';
+
+part 'throw_result.g.dart';
 
 enum DiceThrowResultType {
   none(title: "Inconnu (pas de Difficulté)"),
@@ -31,6 +34,7 @@ enum DiceThrowResultType {
   const DiceThrowResultType({ required this.title });
 }
 
+@JsonSerializable()
 class DiceThrowResult {
   DiceThrowResult({
     this.throwImpossible = false,
@@ -122,4 +126,10 @@ class DiceThrowResult {
       return DiceThrowResultType.none;
     }
   }
+
+  factory DiceThrowResult.fromJson(Map<String, dynamic> json) =>
+      _$DiceThrowResultFromJson(json);
+
+  Map<String, dynamic> toJson() =>
+      _$DiceThrowResultToJson(this);
 }

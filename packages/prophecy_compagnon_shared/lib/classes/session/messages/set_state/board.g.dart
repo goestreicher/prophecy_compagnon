@@ -10,6 +10,7 @@ SessionSetStateBoardPush _$SessionSetStateBoardPushFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionSetStateBoardPush(
+        uuid: json['uuid'] as String?,
         item: SessionBoardItem.fromJson(json['item'] as Map<String, dynamic>),
         source: json['source'] as String?,
       )
@@ -21,6 +22,7 @@ SessionSetStateBoardPush _$SessionSetStateBoardPushFromJson(
 Map<String, dynamic> _$SessionSetStateBoardPushToJson(
   SessionSetStateBoardPush instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,
@@ -33,6 +35,7 @@ SessionSetStateBoardSelect _$SessionSetStateBoardSelectFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionSetStateBoardSelect(
+        uuid: json['uuid'] as String?,
         index: (json['index'] as num).toInt(),
         source: json['source'] as String?,
       )
@@ -44,6 +47,7 @@ SessionSetStateBoardSelect _$SessionSetStateBoardSelectFromJson(
 Map<String, dynamic> _$SessionSetStateBoardSelectToJson(
   SessionSetStateBoardSelect instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,
@@ -56,6 +60,7 @@ SessionSetStateBoardRemove _$SessionSetStateBoardRemoveFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionSetStateBoardRemove(
+        uuid: json['uuid'] as String?,
         index: (json['index'] as num).toInt(),
         source: json['source'] as String?,
       )
@@ -67,6 +72,7 @@ SessionSetStateBoardRemove _$SessionSetStateBoardRemoveFromJson(
 Map<String, dynamic> _$SessionSetStateBoardRemoveToJson(
   SessionSetStateBoardRemove instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,

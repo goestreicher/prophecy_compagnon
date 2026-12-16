@@ -26,6 +26,7 @@ part 'board.g.dart';
 @JsonSerializable()
 class SessionSetStateBoardPush extends SessionSetStateMessage {
   SessionSetStateBoardPush({
+    super.uuid,
     required this.item,
     super.source,
   })
@@ -49,6 +50,7 @@ class SessionSetStateBoardPush extends SessionSetStateMessage {
 @JsonSerializable()
 class SessionSetStateBoardSelect extends SessionSetStateMessage {
   SessionSetStateBoardSelect({
+    super.uuid,
     required this.index,
     super.source,
   })
@@ -72,6 +74,7 @@ class SessionSetStateBoardSelect extends SessionSetStateMessage {
 @JsonSerializable()
 class SessionSetStateBoardRemove extends SessionSetStateMessage {
   SessionSetStateBoardRemove({
+    super.uuid,
     required this.index,
     super.source,
   })

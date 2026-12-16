@@ -10,23 +10,24 @@ SessionMessageResponse _$SessionMessageResponseFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionMessageResponse(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
-        hasResponse: json['has_response'] as bool? ?? false,
         ack: json['ack'] as String,
         status: $enumDecode(
           _$SessionMessageResponseStatusEnumMap,
           json['status'],
         ),
         statusMessage: json['status_message'] as String?,
-        data: json['data'],
       )
+      ..hasResponse = json['has_response'] as bool
       ..waitResponseTimeout = (json['wait_response_timeout'] as num?)?.toInt()
       ..broadcastIncludesSelf = json['broadcast_includes_self'] as bool;
 
 Map<String, dynamic> _$SessionMessageResponseToJson(
   SessionMessageResponse instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,
@@ -35,7 +36,6 @@ Map<String, dynamic> _$SessionMessageResponseToJson(
   'ack': instance.ack,
   'status': _$SessionMessageResponseStatusEnumMap[instance.status]!,
   'status_message': instance.statusMessage,
-  'data': instance.data,
 };
 
 const _$SessionMessageResponseStatusEnumMap = {

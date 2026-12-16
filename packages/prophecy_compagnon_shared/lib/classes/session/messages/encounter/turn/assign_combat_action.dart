@@ -24,6 +24,7 @@ part 'assign_combat_action.g.dart';
 @JsonSerializable()
 class SessionEncounterTurnAssignCombatActionMessage extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnAssignCombatActionMessage({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,
@@ -44,11 +45,11 @@ class SessionEncounterTurnAssignCombatActionMessage extends SessionEncounterTurn
 @JsonSerializable()
 class SessionEncounterTurnUnassignCombatActionMessage extends SessionEncounterTurnActionMessage {
   SessionEncounterTurnUnassignCombatActionMessage({
+    super.uuid,
     super.source,
     required super.destination,
     required super.actionUuid,
-  })
-    : super(hasResponse: false);
+  });
 
   @override
   Map<String, dynamic> sessionMessageToJson() =>

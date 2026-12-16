@@ -23,7 +23,6 @@ import 'package:prophecy_compagnon_shared/classes/session/encounter/combat_actio
 import 'package:prophecy_compagnon_shared/classes/session/encounter/entity_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/map/get_movement_path.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/responses/action/movement_path_result.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
@@ -75,8 +74,7 @@ class ActionInitializerMovementSimple extends ActionInitializer {
       return;
     }
 
-    var r = (pathResponse.data as SessionMovementPathResult?);
-    if(r == null || r.path.isEmpty || r.path.length == 0.0) {
+    if(pathResponse is! SessionMapGetMovementPathResponse) {
       throw(
         ActionInitializerException(
           title: "Déplacement invalide retourné",
@@ -94,9 +92,9 @@ class ActionInitializerMovementSimple extends ActionInitializer {
         combatAction: CombatActionMovement(
           movementType: CombatActionMovementType.simple,
           rank: action.rank,
-          mapId: r.mapId,
+          mapId: pathResponse.mapId,
           entityId: action.entity.id,
-          path: r.path,
+          path: pathResponse.path,
         )
       )
     );

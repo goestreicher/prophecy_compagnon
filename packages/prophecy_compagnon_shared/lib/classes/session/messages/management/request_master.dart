@@ -23,6 +23,7 @@ part 'request_master.g.dart';
 @JsonSerializable()
 class SessionRequestMaster extends SessionMessage {
   SessionRequestMaster({
+    super.uuid,
     required super.source,
     required this.runUuid,
     super.waitResponseTimeout,

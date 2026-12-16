@@ -16,13 +16,16 @@
  */
 
 import 'package:json_annotation/json_annotation.dart';
+import 'package:prophecy_compagnon_shared/classes/session/map/movement_path.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/map/session_action_map.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
 part 'get_movement_path.g.dart';
 
 @JsonSerializable()
 class SessionMapGetMovementPath extends SessionActionMapMessage {
   SessionMapGetMovementPath({
+    super.uuid,
     super.source,
     required super.destination,
     super.waitResponseTimeout,
@@ -44,6 +47,7 @@ class SessionMapGetMovementPath extends SessionActionMapMessage {
 @JsonSerializable()
 class SessionMapCancelGetMovementPath extends SessionActionMapMessage {
   SessionMapCancelGetMovementPath({
+    super.uuid,
     super.source,
     required super.destination,
     required this.entityId,
@@ -60,4 +64,38 @@ class SessionMapCancelGetMovementPath extends SessionActionMapMessage {
 
   factory SessionMapCancelGetMovementPath.fromJson(Map<String, dynamic> json) =>
       _$SessionMapCancelGetMovementPathFromJson(json);
+}
+
+@JsonSerializable()
+class SessionMapGetMovementPathResponse extends SessionMessageResponse {
+  SessionMapGetMovementPathResponse({
+    super.uuid,
+    super.source,
+    required super.destination,
+    required super.ack,
+    super.statusMessage,
+    required this.mapId,
+    required this.path,
+  })
+    : super(status: SessionMessageResponseStatus.accepted);
+
+  SessionMapGetMovementPathResponse.fromRequest({
+    super.uuid,
+    required super.request,
+    super.source,
+    super.statusMessage,
+    required this.mapId,
+    required this.path,
+  })
+    : super.fromRequest(status: SessionMessageResponseStatus.accepted);
+
+  final String mapId;
+  final MovementPath path;
+
+  @override
+  Map<String, dynamic> sessionMessageToJson() =>
+      _$SessionMapGetMovementPathResponseToJson(this);
+
+  factory SessionMapGetMovementPathResponse.fromJson(Map<String, dynamic> json) =>
+      _$SessionMapGetMovementPathResponseFromJson(json);
 }

@@ -58,6 +58,8 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
 
   @override
   Future<Map<String, dynamic>> toJsonRepresentation(GameSession object) async {
+    // Info on which client is the master must not be committed to storage
+    object.master = null;
     var j = object.toJson();
 
     j['table'] = object.table.uuid;
@@ -79,6 +81,7 @@ class GameSession extends ChangeNotifier {
 
   factory GameSession({
     String? uuid,
+    String? master,
     required GameTable table,
     Scenario? scenario,
     required KorDate startDate,
@@ -93,6 +96,7 @@ class GameSession extends ChangeNotifier {
   {
     instance = GameSession._create(
       uuid: uuid,
+      master: master,
       table: table,
       scenario: scenario,
       startDate: startDate,
@@ -109,6 +113,7 @@ class GameSession extends ChangeNotifier {
 
   GameSession._create({
     String? uuid,
+    this.master,
     required this.table,
     this.scenario,
     required this.startDate,
@@ -157,6 +162,7 @@ class GameSession extends ChangeNotifier {
   }
 
   final String uuid;
+  String? master;
   final GameTable table;
   final Scenario? scenario;
 
@@ -322,7 +328,7 @@ class GameSession extends ChangeNotifier {
       if(json['encounter'] != null) {
         ret.encounter.value = SessionEncounter.fromJson(
           json['encounter'],
-              (String id) => ret.entity(id),
+          (String id) => ret.entity(id),
         );
       }
 
@@ -339,6 +345,12 @@ class GameSession extends ChangeNotifier {
     ret['encounter'] = encounter.value?.toJson();
     ret['board'] = board.toJson();
 
+    return ret;
+  }
+
+  static Map<String, dynamic> toJsonFull(GameSession session) {
+    var ret = session.toJson();
+    ret['table'] = GameTable.toJsonFull(session.table);
     return ret;
   }
 }

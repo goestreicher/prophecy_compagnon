@@ -22,11 +22,13 @@ import 'package:prophecy_compagnon_mj/ui/app_routes.dart';
 import 'package:prophecy_compagnon_mj/ui/main_page.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/register_dice_throw_entity_bases.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/register_dice_throw_matchers.dart';
+import 'package:prophecy_compagnon_shared/classes/dice/register_dice_throw_modifiers.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/register_entity_effects.dart';
 import 'package:prophecy_compagnon_shared/classes/session/board/register_board_items.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter/register_combat_actions.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/register_map_items.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/register_session_messages.dart';
+import 'package:prophecy_compagnon_shared/classes/settings/settings.dart';
 import 'package:prophecy_compagnon_shared/classes/storage/register_store_adapters.dart';
 import 'package:prophecy_compagnon_shared/classes/storage/storage.dart';
 
@@ -42,16 +44,25 @@ final _goRouter = GoRouter(
 );
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   usePathUrlStrategy();
+
+  await AppSettings.init();
+  await AppSettings.instance?.apply();
+
   await DataStorage.instance.init();
+
   registerCombatActions();
   registerDiceThrowEntityBases();
   registerDiceThrowMatchers();
+  registerDiceThrowModifiers();
   registerEntityEffects();
   registerSessionBoardItems();
   registerSessionMapItems();
   registerSessionMessages();
   registerStoreAdapters();
+
   runApp(const ProphecyCompanionApp());
 }
 

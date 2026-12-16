@@ -17,12 +17,14 @@
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/map/session_action_map.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 
 part 'select_target.g.dart';
 
 @JsonSerializable()
 class SessionMapSelectTarget extends SessionActionMapMessage {
   SessionMapSelectTarget({
+    super.uuid,
     super.source,
     required super.destination,
     super.waitResponseTimeout,
@@ -44,6 +46,7 @@ class SessionMapSelectTarget extends SessionActionMapMessage {
 @JsonSerializable()
 class SessionMapCancelSelectTarget extends SessionActionMapMessage {
   SessionMapCancelSelectTarget({
+    super.uuid,
     super.source,
     required super.destination,
     required this.entityId,
@@ -60,4 +63,38 @@ class SessionMapCancelSelectTarget extends SessionActionMapMessage {
 
   factory SessionMapCancelSelectTarget.fromJson(Map<String, dynamic> json) =>
       _$SessionMapCancelSelectTargetFromJson(json);
+}
+
+@JsonSerializable()
+class SessionMapSelectTargetResponse extends SessionMessageResponse {
+  SessionMapSelectTargetResponse({
+    super.uuid,
+    super.source,
+    required super.destination,
+    required super.ack,
+    super.statusMessage,
+    required this.entityId,
+    required this.distance,
+  })
+    : super(status: SessionMessageResponseStatus.accepted);
+
+  SessionMapSelectTargetResponse.fromRequest({
+    super.uuid,
+    required super.request,
+    super.source,
+    super.statusMessage,
+    required this.entityId,
+    required this.distance,
+  })
+    : super.fromRequest(status: SessionMessageResponseStatus.accepted);
+
+  final String entityId;
+  final double distance;
+
+  @override
+  Map<String, dynamic> sessionMessageToJson() =>
+      _$SessionMapSelectTargetResponseToJson(this);
+
+  factory SessionMapSelectTargetResponse.fromJson(Map<String, dynamic> json) =>
+      _$SessionMapSelectTargetResponseFromJson(json);
 }

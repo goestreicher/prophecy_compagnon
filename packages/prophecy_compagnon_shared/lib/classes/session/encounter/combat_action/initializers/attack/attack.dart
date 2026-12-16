@@ -437,9 +437,19 @@ abstract class ActionInitializerAttack extends ActionInitializer {
       return;
     }
 
-    var defenseActions = (defenseActionResponse.data as List<SessionEncounterEntityAction>?);
-
-    if(defenseActions != null && defenseActions.isNotEmpty) {
+    if(
+        defenseActionResponse is SessionEncounterTurnSelectActionsResponse
+        && defenseActionResponse.actionUuids.isNotEmpty
+    ) {
+      var defenseActions = GameSession
+          .instance!
+          .encounter
+          .value!
+          .currentTurn!
+          .filteredActions(
+            (SessionEncounterEntityAction a) =>
+              defenseActionResponse.actionUuids.contains(a.uuid)
+          );
       attackContext.defenseAction = defenseActions.first;
       var availableDefenseActions = getAvailableDefenseCombatActions(
         target: attackContext.target,

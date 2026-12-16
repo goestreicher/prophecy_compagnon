@@ -25,13 +25,14 @@ abstract class SessionMessage {
   static const String masterIdentifier = 'MASTER';
 
   SessionMessage({
+    String? uuid,
     this.source,
     required this.destination,
     this.hasResponse = true,
     this.waitResponseTimeout,
     this.broadcastIncludesSelf = false,
   })
-    : uuid = Uuid().v4().toString();
+    : uuid = uuid ?? Uuid().v4().toString();
 
   final String uuid;
   String? source;

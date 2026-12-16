@@ -10,6 +10,7 @@ SessionEncounterTurnSelectActions _$SessionEncounterTurnSelectActionsFromJson(
   Map<String, dynamic> json,
 ) =>
     SessionEncounterTurnSelectActions(
+        uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
         description: json['description'] as String,
@@ -33,6 +34,7 @@ SessionEncounterTurnSelectActions _$SessionEncounterTurnSelectActionsFromJson(
 Map<String, dynamic> _$SessionEncounterTurnSelectActionsToJson(
   SessionEncounterTurnSelectActions instance,
 ) => <String, dynamic>{
+  'uuid': instance.uuid,
   'source': instance.source,
   'destination': instance.destination,
   'has_response': instance.hasResponse,
@@ -54,4 +56,36 @@ const _$CombatActionTypeEnumMap = {
   CombatActionType.defense: 'defense',
   CombatActionType.effect: 'effect',
   CombatActionType.movement: 'movement',
+};
+
+SessionEncounterTurnSelectActionsResponse
+_$SessionEncounterTurnSelectActionsResponseFromJson(
+  Map<String, dynamic> json,
+) =>
+    SessionEncounterTurnSelectActionsResponse(
+        uuid: json['uuid'] as String?,
+        source: json['source'] as String?,
+        destination: json['destination'] as String,
+        ack: json['ack'] as String,
+        statusMessage: json['status_message'] as String?,
+        actionUuids: (json['action_uuids'] as List<dynamic>)
+            .map((e) => e as String)
+            .toList(),
+      )
+      ..hasResponse = json['has_response'] as bool
+      ..waitResponseTimeout = (json['wait_response_timeout'] as num?)?.toInt()
+      ..broadcastIncludesSelf = json['broadcast_includes_self'] as bool;
+
+Map<String, dynamic> _$SessionEncounterTurnSelectActionsResponseToJson(
+  SessionEncounterTurnSelectActionsResponse instance,
+) => <String, dynamic>{
+  'uuid': instance.uuid,
+  'source': instance.source,
+  'destination': instance.destination,
+  'has_response': instance.hasResponse,
+  'wait_response_timeout': instance.waitResponseTimeout,
+  'broadcast_includes_self': instance.broadcastIncludesSelf,
+  'ack': instance.ack,
+  'status_message': instance.statusMessage,
+  'action_uuids': instance.actionUuids,
 };

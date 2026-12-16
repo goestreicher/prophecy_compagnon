@@ -285,7 +285,7 @@ class Armor extends EquipableItem implements ProtectionProvider {
       matcher: SkillFamilyDiceThrowMatcher(
         family: SkillFamily.mouvement,
       ),
-      equipment: this,
+      equipmentIdentifier: '${model.runtimeType}:${model.uuid}:${uuid()}',
     );
   }
 

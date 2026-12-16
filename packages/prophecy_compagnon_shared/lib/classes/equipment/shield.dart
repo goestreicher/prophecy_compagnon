@@ -266,7 +266,7 @@ class Shield extends EquipableItem implements ProtectionProvider, DamageProvider
       matcher: SkillFamilyDiceThrowMatcher(
         family: SkillFamily.mouvement,
       ),
-      equipment: this,
+      equipmentIdentifier: '${model.runtimeType}:${model.uuid}:${uuid()}',
     );
   }
 

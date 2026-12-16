@@ -20,6 +20,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/session_statu
 
 abstract class SessionEntityStatusMessage extends SessionStatusMessage {
   SessionEntityStatusMessage({
+    super.uuid,
     super.source,
     super.broadcastIncludesSelf,
     required this.entityId,
