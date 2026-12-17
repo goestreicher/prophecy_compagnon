@@ -27,7 +27,13 @@ class SessionStartPlayerCharacterReview extends SessionActionMessage {
     super.uuid,
     super.source,
     required super.destination,
-  });
+    List<String>? playerCharacterIds,
+    this.canUnselect = true,
+  })
+    : playerCharacterIds = playerCharacterIds ?? <String>[];
+
+  final List<String> playerCharacterIds;
+  final bool canUnselect;
 
   @override
   Map<String, dynamic> sessionMessageToJson() =>

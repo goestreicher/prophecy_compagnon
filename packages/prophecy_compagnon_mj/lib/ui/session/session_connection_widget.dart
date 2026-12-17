@@ -233,11 +233,22 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
   Future<void> _startPCReview(SessionStartPlayerCharacterReview m) async {
     if(widget.client.session == null) return;
 
+    List<PlayerCharacter> characters;
+    if(m.playerCharacterIds.isEmpty) {
+      characters = widget.client.session!.table.players;
+    }
+    else {
+      characters = widget.client.session!.table.players
+        .where((PlayerCharacter pc) => m.playerCharacterIds.contains(pc.id))
+        .toList();
+    }
+
     var result = await showDialog<List<String>?>(
       barrierDismissible: false,
       context: context,
       builder: (BuildContext context) => PlayerCharacterReviewDialog(
-        characters: widget.client.session!.table.players,
+        characters: characters,
+        canUnselect: m.canUnselect,
       ),
     );
 

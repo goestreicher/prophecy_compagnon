@@ -25,10 +25,14 @@ import 'package:prophecy_compagnon_shared/classes/session/clients/session_messag
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/action/start_pc_review.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_created.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_deleted.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_remove.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
+import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/map_add_npc_dialog.dart';
 
 class MapDeploymentWidget extends StatefulWidget {
@@ -197,18 +201,61 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
       )
     );
 
-    if(widget.onCreateEncounter != null && additionalNpcs.isNotEmpty) {
+    if(widget.onCreateEncounter != null && deployedPcs.isNotEmpty && additionalNpcs.isNotEmpty) {
       deploymentWidgets.add(
         Row(
           spacing: 8.0,
           children: [
             IconButton.filled(
-              onPressed: () {
+              onPressed: () async {
+                var messageBus = SessionMessageBusClient.instance!;
+                var characters = widget.pcs
+                    .where((PlayerCharacter pc) => deployedPcs.contains(pc.id))
+                    .toList();
+
+                var reviewResponse = await messageBus.publishAndWaitForResponse(
+                  SessionStartPlayerCharacterReview(
+                    destination: SessionMessage.masterIdentifier,
+                    playerCharacterIds: characters
+                      .map((PlayerCharacter pc) => pc.id)
+                      .toList(),
+                    canUnselect: false,
+                  ),
+                );
+                if(!context.mounted) return;
+
+                if(reviewResponse.status != SessionMessageResponseStatus.accepted) {
+                  await displayErrorDialog(
+                    context,
+                    "Revue non acceptée",
+                    "La revue des personnage n'a pas été acceptée (statut "
+                      "${reviewResponse.status}), la rencontre est abandonnée",
+                  );
+                  return;
+                }
+
+                if(reviewResponse is! SessionPlayerCharacterReviewResponse) {
+                  await displayErrorDialog(
+                    context,
+                    "Revue abandonnée",
+                    "La réponse à la revue des personnage n'est pas valide (type "
+                      "${reviewResponse.runtimeType}), la rencontre est abandonnée",
+                  );
+                  return;
+                }
+
+                if(reviewResponse.selected.isEmpty) {
+                  await displayErrorDialog(
+                    context,
+                    "Aucun personnage sélectionné",
+                    "Aucun personnage n'a été sélectionné, la rencontre est abandonnée",
+                  );
+                  return;
+                }
+
                 var encounter = SessionEncounter(
                   name: 'Rencontre rapide',
-                  characters: widget.pcs
-                    .where((PlayerCharacter pc) => deployedPcs.contains(pc.id))
-                    .toList(),
+                  characters: characters,
                   npcs: additionalNpcs,
                 );
                 encounter.status = SessionEncounterStatus.ready;

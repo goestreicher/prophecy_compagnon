@@ -23,9 +23,14 @@ import 'package:prophecy_compagnon_shared/ui/entity/equipment/edit_jewels_widget
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/edit_weapons_widget.dart';
 
 class PlayerCharacterReviewDialog extends StatefulWidget {
-  const PlayerCharacterReviewDialog({ super.key, required this.characters });
+  const PlayerCharacterReviewDialog({
+    super.key,
+    required this.characters,
+    this.canUnselect = true,
+  });
 
   final List<PlayerCharacter> characters;
+  final bool canUnselect;
 
   @override
   State<PlayerCharacterReviewDialog> createState() => _PlayerCharacterReviewDialogState();
@@ -39,6 +44,10 @@ class _PlayerCharacterReviewDialogState extends State<PlayerCharacterReviewDialo
   @override
   void initState() {
     super.initState();
+
+    if(!widget.canUnselect) {
+      charactersPresent.addAll(widget.characters);
+    }
   }
 
   @override
@@ -78,6 +87,7 @@ class _PlayerCharacterReviewDialogState extends State<PlayerCharacterReviewDialo
             Expanded(
               child: _PlayerCharacterReviewList(
                 characters: widget.characters,
+                canUnselect: widget.canUnselect,
                 onAdded: (PlayerCharacter p) => setState(() {
                   charactersPresent.add(p);
                 }),
@@ -136,12 +146,14 @@ class _PlayerCharacterReviewDialogState extends State<PlayerCharacterReviewDialo
 class _PlayerCharacterReviewList extends StatefulWidget {
   const _PlayerCharacterReviewList({
     required this.characters,
+    this.canUnselect = true,
     required this.onAdded,
     required this.onRemoved,
     required this.onSelected,
   });
 
   final List<PlayerCharacter> characters;
+  final bool canUnselect;
   final void Function(PlayerCharacter) onAdded;
   final void Function(PlayerCharacter) onRemoved;
   final void Function(PlayerCharacter) onSelected;
@@ -153,6 +165,15 @@ class _PlayerCharacterReviewList extends StatefulWidget {
 class _PlayerCharacterReviewListState extends State<_PlayerCharacterReviewList> {
   int? selected;
   List<String> present = <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+
+    if(!widget.canUnselect) {
+      present.addAll(widget.characters.map((PlayerCharacter pc) => pc.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +192,7 @@ class _PlayerCharacterReviewListState extends State<_PlayerCharacterReviewList> 
               ? null
               : TextStyle(color: theme.disabledColor),
           ),
-          trailing: Switch(
+          trailing: !widget.canUnselect ? null : Switch(
             value: present.contains(widget.characters[index].id),
             onChanged: (bool v) {
               setState(() {

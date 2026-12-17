@@ -13,6 +13,10 @@ SessionStartPlayerCharacterReview _$SessionStartPlayerCharacterReviewFromJson(
         uuid: json['uuid'] as String?,
         source: json['source'] as String?,
         destination: json['destination'] as String,
+        playerCharacterIds: (json['player_character_ids'] as List<dynamic>?)
+            ?.map((e) => e as String)
+            .toList(),
+        canUnselect: json['can_unselect'] as bool? ?? true,
       )
       ..hasResponse = json['has_response'] as bool
       ..waitResponseTimeout = (json['wait_response_timeout'] as num?)?.toInt()
@@ -27,6 +31,8 @@ Map<String, dynamic> _$SessionStartPlayerCharacterReviewToJson(
   'has_response': instance.hasResponse,
   'wait_response_timeout': instance.waitResponseTimeout,
   'broadcast_includes_self': instance.broadcastIncludesSelf,
+  'player_character_ids': instance.playerCharacterIds,
+  'can_unselect': instance.canUnselect,
 };
 
 SessionPlayerCharacterReviewResponse
