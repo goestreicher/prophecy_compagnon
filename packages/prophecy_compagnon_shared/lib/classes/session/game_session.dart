@@ -26,6 +26,7 @@ import 'package:prophecy_compagnon_shared/classes/session/board/board.dart';
 import 'package:prophecy_compagnon_shared/classes/session/chat.dart';
 import 'package:prophecy_compagnon_shared/classes/session/dice_throw_history.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
+import 'package:prophecy_compagnon_shared/classes/session/entities.dart';
 import 'package:prophecy_compagnon_shared/classes/session/event.dart';
 import 'package:prophecy_compagnon_shared/classes/storage/storable.dart';
 import 'package:prophecy_compagnon_shared/classes/table.dart';
@@ -88,6 +89,7 @@ class GameSession extends ChangeNotifier {
     int? scenarioDay,
     KorTime? time,
     SessionDays? sessionDays,
+    SessionEntities? entities,
     SessionEncounter? encounter,
     SessionChat? chat,
     DiceThrowHistory? diceThrowHistory,
@@ -103,6 +105,7 @@ class GameSession extends ChangeNotifier {
       scenarioDay: scenarioDay,
       time: time,
       sessionDays: sessionDays,
+      entities: entities,
       encounter: encounter,
       chat: chat,
       diceThrowHistory: diceThrowHistory,
@@ -120,6 +123,7 @@ class GameSession extends ChangeNotifier {
     int? scenarioDay,
     KorTime? time,
     SessionDays? sessionDays,
+    SessionEntities? entities,
     SessionEncounter? encounter,
     SessionChat? chat,
     DiceThrowHistory? diceThrowHistory,
@@ -127,6 +131,7 @@ class GameSession extends ChangeNotifier {
   })
     : uuid = uuid ?? const Uuid().v4().toString(),
       time = time ?? KorTime(hour: 0, minute: 0),
+      entities = entities ?? SessionEntities(),
       encounter = ValueNotifier<SessionEncounter?>(encounter),
       chat = chat ?? SessionChat(),
       diceThrowHistory = diceThrowHistory ?? DiceThrowHistory(),
@@ -173,6 +178,8 @@ class GameSession extends ChangeNotifier {
   @JsonKey(includeFromJson: false, includeToJson: false)
     late SessionDays sessionDays;
 
+  SessionEntities entities;
+
   @JsonKey(includeFromJson: false, includeToJson: false)
     ValueNotifier<SessionEncounter?> encounter;
 
@@ -191,14 +198,21 @@ class GameSession extends ChangeNotifier {
   Iterable<EntityBase> instantiatedEntities() =>
       [
         ...table.players,
-        ...(encounter.value?.npcs ?? <EntityBase>[]),
+        ...entities,
+      ];
+
+  Iterable<EntityBase> allEntities() =>
+      [
+        ...table.players,
+        ...(scenario?.entities() ?? <EntityBase>[]),
+        ...entities,
       ];
 
   EntityBase? entity(String id) {
     for(var e in table.players) {
       if(e.id == id) return e;
     }
-    for(var e in (encounter.value?.npcs ?? <EntityBase>[])) {
+    for(var e in entities) {
       if(e.id == id) return e;
     }
     return null;

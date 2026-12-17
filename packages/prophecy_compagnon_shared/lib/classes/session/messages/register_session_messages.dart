@@ -19,6 +19,8 @@ import "package:prophecy_compagnon_shared/classes/session/messages/map/get_movem
 import "package:prophecy_compagnon_shared/classes/session/messages/map/select_target.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/set_state/board.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_created.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_deleted.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/set_state/ticker.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_deploy.dart";
@@ -185,6 +187,16 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionSetStateBoardRemove",
     (Map<String, dynamic> json) => SessionSetStateBoardRemove.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEntityInstanceCreated",
+    (Map<String, dynamic> json) => SessionEntityInstanceCreated.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEntityInstanceDeleted",
+    (Map<String, dynamic> json) => SessionEntityInstanceDeleted.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(

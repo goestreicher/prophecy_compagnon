@@ -18,6 +18,9 @@ GameSession _$GameSessionFromJson(Map<String, dynamic> json) => GameSession(
   time: json['time'] == null
       ? null
       : KorTime.fromJson(json['time'] as Map<String, dynamic>),
+  entities: json['entities'] == null
+      ? null
+      : SessionEntities.fromJson(json['entities'] as Map<String, dynamic>),
   chat: json['chat'] == null
       ? null
       : SessionChat.fromJson(json['chat'] as Map<String, dynamic>),
@@ -37,6 +40,7 @@ Map<String, dynamic> _$GameSessionToJson(GameSession instance) =>
       'start_date': instance.startDate.toJson(),
       'scenario_day': instance.scenarioDay,
       'time': instance.time.toJson(),
+      'entities': instance.entities.toJson(),
       'chat': instance.chat.toJson(),
       'dice_throw_history': instance.diceThrowHistory.toJson(),
     };

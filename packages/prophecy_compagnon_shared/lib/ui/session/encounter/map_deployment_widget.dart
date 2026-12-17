@@ -25,6 +25,8 @@ import 'package:prophecy_compagnon_shared/classes/session/clients/session_messag
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_created.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_deleted.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_remove.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/map_add_npc_dialog.dart';
@@ -141,6 +143,10 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
           });
         },
         onEntityRemoved: (String id) {
+          SessionMessageBusClient.instance?.publish(
+              SessionEntityInstanceDeleted(entityId: id)
+          );
+
           setState(() {
             if(widget.map.items.containsKey(id)) {
               widget.map.removeItem(widget.map.items[id]!);
@@ -171,6 +177,10 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
               additionalNpcs.addAll(entities);
 
               for(var e in entities) {
+                SessionMessageBusClient.instance?.publish(
+                  SessionEntityInstanceCreated(entity: e)
+                );
+
                 widget.onNpcAdded?.call(e);
               }
             });

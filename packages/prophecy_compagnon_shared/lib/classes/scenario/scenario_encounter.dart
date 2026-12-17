@@ -21,7 +21,9 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/encounter_entity_factory.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
 import 'package:prophecy_compagnon_shared/classes/player_character.dart';
+import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_created.dart';
 import 'package:uuid/uuid.dart';
 
 part 'scenario_encounter.g.dart';
@@ -68,7 +70,13 @@ class ScenarioEncounter {
       if(!EncounterEntityFactory.instance.hasFactory(split[0])) continue;
 
       var factory = EncounterEntityFactory.instance.getInstanceFactory(split[0])!;
-      npcs.addAll(await factory(split[1], count));
+      var instances = await factory(split[1], count);
+      npcs.addAll(instances);
+      for(var instance in instances) {
+        SessionMessageBusClient.instance?.publish(
+          SessionEntityInstanceCreated(entity: instance)
+        );
+      }
     }
 
     return SessionEncounter(
