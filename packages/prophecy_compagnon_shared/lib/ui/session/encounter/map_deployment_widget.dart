@@ -80,6 +80,14 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
       else if(widget.npcs.any((EntityBase e) => e.id == entry.key)) {
         deployedNpcs.add(entry.key);
       }
+      else if(
+          entry.value is SessionMapEntityItem
+          && (entry.value as SessionMapEntityItem).entity is EntityInstance
+      ) {
+        additionalNpcs.add(
+          (entry.value as SessionMapEntityItem).entity as EntityInstance
+        );
+      }
     }
   }
 

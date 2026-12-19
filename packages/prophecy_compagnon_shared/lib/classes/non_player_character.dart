@@ -617,13 +617,13 @@ class NonPlayerCharacter extends HumanCharacter with EncounterEntityModel {
   bool isUnique() => unique;
 
   @override
-  List<EntityInstance> instantiate({ int count = 1 }) {
+  Future<List<EntityInstance>> instantiate({ int count = 1 }) async {
     var ret = <EntityInstance>[];
 
     var modelSpecification = 'npc:$id';
 
     for(var idx=0; idx<count; ++idx) {
-      var instance = EntityInstance.prepareInstantiation(
+      var instance = await EntityInstance.prepareInstantiation(
         entity: this,
         name: isUnique() ? name : '$name #${idx+1}',
         modelSpecification: modelSpecification,
@@ -713,7 +713,7 @@ class NonPlayerCharacter extends HumanCharacter with EncounterEntityModel {
   static Future<Iterable<EntityInstance>> _npcFactory(String id, int count) async {
     var m = await get(id);
     if(m == null) return <EntityInstance>[];
-    return m.instantiate(count: count);
+    return await m.instantiate(count: count);
   }
 
   static Future<void> init() async {

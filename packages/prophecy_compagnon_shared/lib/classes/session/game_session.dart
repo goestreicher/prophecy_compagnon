@@ -20,6 +20,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/calendar.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
+import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
 import 'package:prophecy_compagnon_shared/classes/scenario/scenario.dart';
 import 'package:prophecy_compagnon_shared/classes/scenario/scenario_event.dart';
 import 'package:prophecy_compagnon_shared/classes/session/board/board.dart';
@@ -52,7 +53,19 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
     if(jsonFull['scenario'] != null) {
       jsonFull['scenario'] = (await ScenarioStore().get(j['scenario']))!.toJson();
     }
+    
     jsonFull['table'] = (await GameTableStore().getWithPlayers(j['table']))!.toJson();
+    
+    if(j.containsKey('entities')) {
+      var instancesJson = <Map<String, dynamic>>[];
+      for(var instanceId in j['entities']) {
+        var instance = await EntityInstanceStore().get(instanceId);
+        if(instance != null) {
+          instancesJson.add(instance.toJson());
+        }
+      }
+      j['entities'] = { 'entities': instancesJson };
+    }
 
     return GameSession.fromJson(jsonFull);
   }
@@ -65,6 +78,12 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
 
     j['table'] = object.table.uuid;
     j['scenario'] = object.scenario?.uuid;
+    
+    var instanceIds = <String>[];
+    for(var e in object.entities) {
+      instanceIds.add(e.id);
+    }
+    j['entities'] = instanceIds;
 
     return j;
   }
@@ -72,6 +91,17 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
   @override
   Future<void> willSave(GameSession object) async {
     await GameTableStore().save(object.table);
+    
+    for(var e in object.entities) {
+      await EntityInstanceStore().save(e);
+    }
+  }
+
+  @override
+  Future<void> willDelete(GameSession object) async {
+    for(var instance in object.entities) {
+      await EntityInstanceStore().delete(instance);
+    }
   }
 }
 

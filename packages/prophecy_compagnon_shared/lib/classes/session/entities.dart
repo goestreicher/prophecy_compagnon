@@ -18,12 +18,8 @@
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
-import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
 
-part 'entities.g.dart';
-
-@JsonSerializable()
 class SessionEntities with IterableMixin<EntityInstance>, ChangeNotifier {
   SessionEntities({
     List<EntityInstance>? entities,
@@ -48,12 +44,17 @@ class SessionEntities with IterableMixin<EntityInstance>, ChangeNotifier {
     notifyListeners();
   }
 
-  @JsonKey(name: 'entities')
-    final List<EntityInstance> _entities;
+  final List<EntityInstance> _entities;
 
   factory SessionEntities.fromJson(Map<String, dynamic> json) =>
-      _$SessionEntitiesFromJson(json);
+      SessionEntities(
+        entities: (json['entities'] as List<dynamic>? ?? <dynamic>[])
+          .map((dynamic ejson) => EntityInstance.fromJson(ejson as Map<String, dynamic>))
+          .toList()
+      );
 
   Map<String, dynamic> toJson() =>
-      _$SessionEntitiesToJson(this);
+    <String, dynamic>{
+      'entities': _entities.map((e) => e.toJson()).toList(),
+    };
 }

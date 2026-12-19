@@ -59,15 +59,7 @@ class SessionEncounter with ChangeNotifier {
   }
 
   void removeNpc(String id) {
-    npcs.removeWhere(
-      (EntityInstance e) {
-        if(e.id == id) {
-          EntityInstanceStore().delete(e);
-          return true;
-        }
-        return false;
-      }
-    );
+    npcs.removeWhere((EntityInstance e) => e.id == id);
   }
 
   int get currentTurnNumber => turns.isEmpty ? 0 : turns.length;

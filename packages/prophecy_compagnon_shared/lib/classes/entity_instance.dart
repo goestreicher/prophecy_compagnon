@@ -124,19 +124,25 @@ class EntityInstance extends EntityBase with MagicUser {
 
   final String modelSpecification;
   @JsonKey(includeFromJson: false, includeToJson: false)
-    late final EntityBase model;
+    EntityBase? model;
 
   @override
-  ExportableBinaryData? get image => model.image;
+  ExportableBinaryData? get image => model?.image;
 
   @override
-  ExportableBinaryData? get icon => model.icon;
+  ExportableBinaryData? get icon => model?.icon;
 
-  static EntityInstance prepareInstantiation({
+  Future<void> loadModel() async {
+    model ??= await EntityInstanceModelRetriever.instance.retrieveModel(
+        modelSpecification
+      );
+  }
+
+  static Future<EntityInstance> prepareInstantiation({
     required EntityBase entity,
     required String name,
     required String modelSpecification,
-  }) {
+  }) async {
     var instance = EntityInstance(
       name: name,
       source: entity.source,
@@ -149,6 +155,7 @@ class EntityInstance extends EntityBase with MagicUser {
       size: entity.size,
       modelSpecification: modelSpecification,
     );
+    await instance.loadModel();
 
     for(var a in Ability.values) {
       instance.abilities.setAbility(a, entity.abilities.ability(a));

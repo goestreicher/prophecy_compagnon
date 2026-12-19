@@ -19,7 +19,10 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_mj/ui/session/dice_throw_history_widget.dart';
+import 'package:prophecy_compagnon_shared/classes/creature.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
+import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
+import 'package:prophecy_compagnon_shared/classes/non_player_character.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/info.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/menus/dice_throw_menu.dart';
@@ -58,11 +61,26 @@ class _PlayCharactersPageState extends State<PlayCharactersPage> {
       onSelected: onEntitySelected,
     );
 
-    Widget? encounterNpcWidget;
-    if((session.encounter.value?.npcs ?? <EntityBase>[]).isNotEmpty) {
-      encounterNpcWidget = _EntitiesInfoWidget(
-        title: 'PNJs de la rencontre',
-        entities: session.encounter.value!.npcs,
+    Widget? instantiatedNpcsWidget;
+    var instantiatedNpcs = session.entities
+        .where((EntityInstance i) => i.model is NonPlayerCharacter)
+        .toList();
+    if(instantiatedNpcs.isNotEmpty) {
+      instantiatedNpcsWidget = _EntitiesInfoWidget(
+        title: 'PNJs',
+        entities: instantiatedNpcs,
+        onSelected: onEntitySelected,
+      );
+    }
+
+    Widget? instantiatedCreaturesWidget;
+    var instantiatedCreatures = session.entities
+        .where((EntityInstance i) => i.model is Creature)
+        .toList();
+    if(instantiatedCreatures.isNotEmpty) {
+      instantiatedNpcsWidget = _EntitiesInfoWidget(
+        title: 'Créatures',
+        entities: instantiatedCreatures,
         onSelected: onEntitySelected,
       );
     }
@@ -108,7 +126,8 @@ class _PlayCharactersPageState extends State<PlayCharactersPage> {
                   padding: const EdgeInsets.all(8.0),
                   child: pcWidget,
                 ),
-                ?encounterNpcWidget,
+                ?instantiatedNpcsWidget,
+                ?instantiatedCreaturesWidget,
                 ?scenarioNpcWidget,
               ],
             ),

@@ -213,7 +213,7 @@ class _MapAddNpcSelectionDialogState extends State<MapAddNpcSelectionDialog> {
             }
 
             Navigator.of(context, rootNavigator: true).pop(
-              model.instantiate(count: count)
+              await model.instantiate(count: count)
             );
           },
           style: ElevatedButton.styleFrom(

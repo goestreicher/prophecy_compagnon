@@ -67,8 +67,6 @@ class SessionBoardItemMap extends SessionBoardItem {
   void removeItem(SessionMapItem item) {
     distances.remove(item);
     items.remove(item.id);
-    encounter?.removeNpc(item.id);
-    encounter?.removePlayerCharacter(item.id);
   }
 
   factory SessionBoardItemMap.fromJson(Map<String, dynamic> json) {
