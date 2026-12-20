@@ -74,6 +74,7 @@ class _MapViewWidgetState extends State<MapViewWidget> {
 
     if(widget.map.transformation != null) {
       transformationController.value = widget.map.transformation!;
+      transformationControllerInitialized = true;
     }
     transformationController.addListener(transformationControllerChanged);
 

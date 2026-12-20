@@ -108,8 +108,14 @@ class SessionBoardItemMap extends SessionBoardItem {
       };
 }
 
-vm.Matrix4? _matrix4FromJson(List<double>? l) =>
-    l == null ? null : vm.Matrix4.fromList(l);
+vm.Matrix4? _matrix4FromJson(List<double>? l) {
+  if(l == null) return null;
+
+  var ret = vm.Matrix4.fromList(l);
+  if(ret.determinant() == 0.0) return null;
+
+  return ret;
+}
 
 List<double> _matrix4ToJson(vm.Matrix4? m) {
   var ret = List<double>.generate(16, (int i) => 0.0);
