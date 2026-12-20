@@ -16,9 +16,14 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/effects/damage.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/effects/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/generic_image.dart';
+import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/info.dart';
 import 'package:prophecy_compagnon_shared/ui/session/map/item_context_menu_action.dart';
@@ -95,7 +100,18 @@ class SessionMapItemEntityWidget extends SessionMapItemWidget {
           )
         );
         if(amount == null) return;
-        item.entity.injuries.manager.dealDamage(amount);
+
+        SessionMessageBusClient.instance?.publish(
+          SessionEntityAddEffectMessage(
+            broadcastIncludesSelf: true,
+            entityId: item.entity.id,
+            effect: EntityEffectDamage(
+              name: "Dégâts rapides",
+              trigger: EntityEffectTrigger.once,
+              amount: amount,
+            )
+          )
+        );
       }
     ),
     MapItemContextMenuAction(
@@ -117,7 +133,18 @@ class SessionMapItemEntityWidget extends SessionMapItemWidget {
           )
         );
         if(injury == null) return;
-        item.entity.injuries.manager.dealInjuries(injury: injury, count: 1);
+
+        SessionMessageBusClient.instance?.publish(
+          SessionEntityAddEffectMessage(
+            broadcastIncludesSelf: true,
+            entityId: item.entity.id,
+            effect: EntityEffectInjury(
+              name: "Blessure ${injury.title}",
+              trigger: EntityEffectTrigger.once,
+              injury: injury,
+            )
+          )
+        );
       }
     ),
   ];

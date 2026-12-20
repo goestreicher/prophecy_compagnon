@@ -38,6 +38,7 @@ Future<void> _manageGeneralCritical(BuildContext context, int result, ActionInit
 
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Hémorragie mineure',
@@ -121,6 +122,7 @@ Future<void> _manageGeneralCritical(BuildContext context, int result, ActionInit
 
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Amputation',
@@ -150,6 +152,7 @@ Future<void> _manageDragonCritical(BuildContext context, int result, ActionIniti
   else if(result == 3) {
     attackContext.attackEffects.addAll([
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectGlobalDiceThrowModifier(
           name: 'Coup critique - Maîtrise',
@@ -173,6 +176,7 @@ Future<void> _manageDragonCritical(BuildContext context, int result, ActionIniti
         ),
       ),
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectGainProficiency(
           name: 'Coup critique - Maîtrise',
@@ -254,6 +258,7 @@ Future<void> _manageDragonCritical(BuildContext context, int result, ActionIniti
 
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: effect,
       )
@@ -262,6 +267,7 @@ Future<void> _manageDragonCritical(BuildContext context, int result, ActionIniti
   else if(result == 8) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectInitiativeExtraDice(
           name: 'Coup critique - Tactique',
@@ -306,6 +312,7 @@ Future<void> _manageDragonCritical(BuildContext context, int result, ActionIniti
       attackContext.damage += 10;
       attackContext.attackEffects.add(
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.target.id,
           effect: EntityEffectDamageArmor(
             name: 'Coup critique - Écrasement',
@@ -333,6 +340,7 @@ Future<void> _manageDragonCritical(BuildContext context, int result, ActionIniti
   else if(result == 15) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Guidé par Kroryn',
@@ -364,6 +372,7 @@ Future<void> _manageFatalityCritical(BuildContext context, int result, ActionIni
   else if(result == 5) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectGlobalDiceThrowModifier(
           name: 'Coup critique - Doute',
@@ -416,6 +425,7 @@ Future<void> _manageFatalityCritical(BuildContext context, int result, ActionIni
 
     attackContext.attackEffects.addAll([
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Blessure incurable',
@@ -429,6 +439,7 @@ Future<void> _manageFatalityCritical(BuildContext context, int result, ActionIni
         )
       ),
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectAddDisadvantage(
           name: 'Coup critique - Blessure incurable',
@@ -458,6 +469,7 @@ Future<void> _manageFatalityCritical(BuildContext context, int result, ActionIni
   else if(result == 14) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: "Coup critique - L'ultime soupir",
@@ -514,6 +526,7 @@ Future<void> _manageFatalityCritical(BuildContext context, int result, ActionIni
 
     attackContext.attackEffects.addAll([
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: "Coup critique - Le sang de l'Immortel",
@@ -524,6 +537,7 @@ Future<void> _manageFatalityCritical(BuildContext context, int result, ActionIni
         )
       ),
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectChangeAttribute(
           name: "Coup critique - Le sang de l'Immortel",
@@ -549,6 +563,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
   else if(result == 3) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectInitiativeExtraDice(
           name: 'Coup critique - Surpris',
@@ -574,6 +589,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
   else if(result == 5) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectGainProficiency(
           name: 'Coup critique - Technique',
@@ -597,6 +613,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
     attackContext.ignoreArmor = true;
     attackContext.attackEffects.addAll([
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectGainLuck(
           name: 'Coup critique - Coup de chance',
@@ -613,6 +630,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
   else if(result == 9) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.attacker.id,
         effect: EntityEffectGlobalDiceThrowModifier(
           name: 'Coup critique - Anticipation',
@@ -689,6 +707,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
     if(choice! == 0) {
       attackContext.attackEffects.add(
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.target.id,
           effect: EntityEffectInjury(
             name: "Coup critique - Coup de maître",
@@ -705,6 +724,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
     else if(choice == 2) {
       attackContext.attackEffects.addAll([
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.attacker.id,
           effect: EntityEffectSetTendencyCircles(
             name: "Coup critique - Coup de maître",
@@ -719,6 +739,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
           )
         ),
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.attacker.id,
           effect: EntityEffectSetTendencyCircles(
             name: "Coup critique - Coup de maître",
@@ -776,6 +797,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
     if(choice! == 0) {
       attackContext.attackEffects.add(
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.target.id,
           effect: EntityEffectInjury(
             name: "Coup critique - Suprématie",
@@ -793,6 +815,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
     else {
       attackContext.attackEffects.add(
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.attacker.id,
           effect: EntityEffectGainExperience(
             name: "Coup critique - Suprématie",
@@ -810,6 +833,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
       if(choice == 2) {
         attackContext.attackEffects.addAll([
           SessionEntityAddEffectMessage(
+            broadcastIncludesSelf: true,
             entityId: attackContext.attacker.id,
             effect: EntityEffectSetTendencyCircles(
               name: "Coup critique - Suprématie",
@@ -825,6 +849,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
             )
           ),
           SessionEntityAddEffectMessage(
+            broadcastIncludesSelf: true,
             entityId: attackContext.attacker.id,
             effect: EntityEffectSetTendencyCircles(
               name: "Coup critique - Suprématie",
@@ -877,6 +902,7 @@ Future<void> _manageHumanCritical(BuildContext context, int result, ActionInitia
     if(choice! == 0) {
       attackContext.attackEffects.add(
         SessionEntityAddEffectMessage(
+          broadcastIncludesSelf: true,
           entityId: attackContext.target.id,
           effect: EntityEffectInjury(
             name: "Coup critique - Suprématie",
@@ -897,6 +923,7 @@ void _ccChoc({
 }) {
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectGlobalDiceThrowModifier(
         name: 'Coup critique - Choc',
@@ -923,6 +950,7 @@ void _ccDouleur({
 }) {
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectDamageMalusModifier(
         name: 'Coup critique - Douleur',
@@ -948,6 +976,7 @@ void _ccSonne({
 }) {
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectGlobalDiceThrowModifier(
         name: 'Coup critique - Sonné',
@@ -975,6 +1004,7 @@ void _ccCicatrice({
 }) {
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectChangeAbility(
         name: 'Coup critique - Cicatrice',
@@ -994,6 +1024,7 @@ void _ccMainDArme({
 }) {
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectGlobalDiceThrowModifier(
         name: "Coup critique - Main d'arme",
@@ -1042,6 +1073,7 @@ void _ccArmure({
 
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Armure',
@@ -1056,6 +1088,7 @@ void _ccArmure({
   else {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectDamageArmor(
           name: 'Coup critique - Armure',
@@ -1083,6 +1116,7 @@ void _ccHemorragie({
 
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectInjury(
         name: 'Coup critique - Hémorragie',
@@ -1122,6 +1156,7 @@ void _ccMembreTranche({
 
   attackContext.attackEffects.add(
     SessionEntityAddEffectMessage(
+      broadcastIncludesSelf: true,
       entityId: attackContext.target.id,
       effect: EntityEffectInjury(
         name: 'Coup critique - Hémorragie',
@@ -1169,6 +1204,7 @@ void _ccDefautCritique({
   if(hasOneGrave) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Défaut critique',
@@ -1206,6 +1242,7 @@ void _ccCoupMortel({
   if(hasOneFatal) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Coup mortel',
@@ -1243,6 +1280,7 @@ void _ccCoupMagistral({
   if(hasOneDeath) {
     attackContext.attackEffects.add(
       SessionEntityAddEffectMessage(
+        broadcastIncludesSelf: true,
         entityId: attackContext.target.id,
         effect: EntityEffectInjury(
           name: 'Coup critique - Coup magistral',
