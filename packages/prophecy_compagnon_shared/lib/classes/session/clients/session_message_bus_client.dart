@@ -101,9 +101,9 @@ abstract class SessionMessageBusClient {
     }
     else {
       if(m.destination == SessionMessage.broadcast && m.broadcastIncludesSelf) {
-        onSessionMessageReceived(m);
+        onSessionMessageReceived(SessionMessage.fromJson(m.toJson()));
       }
-      publishToPeers(m);
+      publishToPeers(SessionMessage.fromJson(m.toJson()));
     }
   }
 
