@@ -110,6 +110,10 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
 class GameSession extends ChangeNotifier {
   static GameSession? instance;
 
+  static void destroy() {
+    instance = null;
+  }
+
   factory GameSession({
     String? uuid,
     String? master,
@@ -126,7 +130,7 @@ class GameSession extends ChangeNotifier {
     SessionGameBoard? board,
   })
   {
-    instance = GameSession._create(
+    instance ??= GameSession._create(
       uuid: uuid,
       master: master,
       table: table,
