@@ -134,7 +134,10 @@ class CharacterDisplayWidget extends StatelessWidget {
                         Row(
                           spacing: 16.0,
                           children: [
-                            EntityDisplayInjuriesWidget(injuries: character.injuries.manager),
+                            EntityDisplayInjuriesWidget(
+                              entityId: character.id,
+                              injuries: character.injuries.manager
+                            ),
                             Expanded(
                               child: Center(
                                 child: TendenciesEditWidget(

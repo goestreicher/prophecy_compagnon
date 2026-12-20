@@ -21,6 +21,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/ticker.dart';
+import 'package:uuid/uuid.dart';
 
 part 'injury.g.dart';
 
@@ -121,11 +122,14 @@ class InflictedInjuryProperties {
 @JsonSerializable()
 class InflictedInjury {
   InflictedInjury({
+    String? uuid,
     required this.remainingHealingDays,
     InflictedInjuryProperties? properties,
   })
-    : properties = properties ?? InflictedInjuryProperties();
+    : uuid = uuid ?? Uuid().v4().toString(),
+      properties = properties ?? InflictedInjuryProperties();
 
+  final String uuid;
   int remainingHealingDays;
   InflictedInjuryProperties properties;
 

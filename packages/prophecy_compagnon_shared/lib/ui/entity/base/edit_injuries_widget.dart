@@ -111,6 +111,7 @@ class EntityEditInjuriesWidget extends StatelessWidget {
               valueListenable: entity.injuries.managerNotifier,
               builder: (BuildContext context, InjuryManager value, _) {
                 return EntityInjuryManagerWidget(
+                  entityId: entity.id,
                   manager: value
                 );
               }

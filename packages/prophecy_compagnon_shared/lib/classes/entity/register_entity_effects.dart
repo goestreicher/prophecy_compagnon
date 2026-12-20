@@ -104,6 +104,16 @@ void registerEntityEffects() {
   );
 
   EntityEffect.registerEntityEffectJsonFactory(
+    "EntityEffectHealInjuryLevel",
+    (Map<String, dynamic> json) => EntityEffectHealInjuryLevel.fromJson(json),
+  );
+
+  EntityEffect.registerEntityEffectJsonFactory(
+    "EntityEffectHealInflictedInjury",
+    (Map<String, dynamic> json) => EntityEffectHealInflictedInjury.fromJson(json),
+  );
+
+  EntityEffect.registerEntityEffectJsonFactory(
     "EntityEffectInjuryCapacity",
     (Map<String, dynamic> json) => EntityEffectInjuryCapacity.fromJson(json),
   );

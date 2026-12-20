@@ -16,16 +16,22 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/effects/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
+import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart';
 
 class EntityInjuryManagerWidget extends StatefulWidget {
   const EntityInjuryManagerWidget({
     super.key,
+    required this.entityId,
     required this.manager,
     this.allowChanges = true,
     this.circlesDiameter = 12.0,
   });
-  
+
+  final String entityId;
   final InjuryManager manager;
   final bool allowChanges;
   final double circlesDiameter;
@@ -58,16 +64,53 @@ class _EntityInjuryManagerWidgetState extends State<EntityInjuryManagerWidget> {
                 count: 1
               );
             });
+
+            SessionMessageBusClient.instance?.publish(
+              SessionEntityAddEffectMessage(
+                broadcastIncludesSelf: false,
+                entityId: widget.entityId,
+                effect: EntityEffectInjury(
+                  name: "Blessure ${level.type.title}",
+                  trigger: EntityEffectTrigger.once,
+                  injury: level.type,
+                )
+              )
+            );
           },
           decrease: !widget.allowChanges ? null : () {
             setState(() {
               widget.manager.heal(level.type);
             });
+
+            SessionMessageBusClient.instance?.publish(
+              SessionEntityAddEffectMessage(
+                broadcastIncludesSelf: false,
+                entityId: widget.entityId,
+                effect: EntityEffectHealInjuryLevel(
+                  name: "Soin - Blessure ${level.type.title}",
+                  trigger: EntityEffectTrigger.once,
+                  level: level.type,
+                )
+              )
+            );
           },
           heal: !widget.allowChanges ? null : (InflictedInjury i) {
             setState(() {
               widget.manager.heal(level.type, injury: i);
             });
+
+            SessionMessageBusClient.instance?.publish(
+              SessionEntityAddEffectMessage(
+                broadcastIncludesSelf: false,
+                entityId: widget.entityId,
+                effect: EntityEffectHealInflictedInjury(
+                  name: "Soin - Blessure ${level.type.title}",
+                  trigger: EntityEffectTrigger.once,
+                  level: level.type,
+                  injury: i,
+                )
+              )
+            );
           }
         )
       );

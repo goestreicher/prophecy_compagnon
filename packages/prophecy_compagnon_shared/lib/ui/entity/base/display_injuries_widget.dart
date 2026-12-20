@@ -23,10 +23,12 @@ import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
 class EntityDisplayInjuriesWidget extends StatelessWidget {
   const EntityDisplayInjuriesWidget({
     super.key,
+    required this.entityId,
     required this.injuries,
     this.circlesDiameter = 12.0,
   });
 
+  final String entityId;
   final InjuryManager injuries;
   final double circlesDiameter;
 
@@ -34,6 +36,7 @@ class EntityDisplayInjuriesWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return WidgetGroupContainer(
       child: EntityInjuryManagerWidget(
+        entityId: entityId,
         manager: injuries,
         allowChanges: false,
       ),

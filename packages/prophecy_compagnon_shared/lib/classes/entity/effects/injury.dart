@@ -73,3 +73,90 @@ class EntityEffectInjury extends EntityEffect {
   factory EntityEffectInjury.fromJson(Map<String, dynamic> json) =>
       _$EntityEffectInjuryFromJson(json);
 }
+
+@JsonSerializable()
+class EntityEffectHealInjuryLevel extends EntityEffect {
+  EntityEffectHealInjuryLevel({
+    super.uuid,
+    required super.name,
+    required super.trigger,
+    super.triggerTickerEvent,
+    super.duration,
+    super.frequency,
+    super.activationDiceThrowRequest,
+    super.activationDiceThrowValidResults,
+    super.activationDiceThrowValueTransformer,
+    super.postEffects,
+    super.elapsedDurationUnits,
+    super.removeOnUnapply,
+    super.statusMessageTitle,
+    super.statusMessageText,
+    super.active,
+    required this.level,
+  })
+    : super(target: EntityEffectTarget.injury);
+
+  final Injury level;
+
+  @override
+  void apply({required EntityBase target, DiceThrowEvaluation? activationDiceThrowEvaluation}) {
+    if(!canApply(target: target)) return;
+
+    super.apply(target: target, activationDiceThrowEvaluation: activationDiceThrowEvaluation);
+    target.injuries.manager.heal(
+      level,
+    );
+  }
+
+  @override
+  Map<String, dynamic> effectToJson() =>
+      _$EntityEffectHealInjuryLevelToJson(this);
+
+  factory EntityEffectHealInjuryLevel.fromJson(Map<String, dynamic> json) =>
+      _$EntityEffectHealInjuryLevelFromJson(json);
+}
+
+@JsonSerializable()
+class EntityEffectHealInflictedInjury extends EntityEffect {
+  EntityEffectHealInflictedInjury({
+    super.uuid,
+    required super.name,
+    required super.trigger,
+    super.triggerTickerEvent,
+    super.duration,
+    super.frequency,
+    super.activationDiceThrowRequest,
+    super.activationDiceThrowValidResults,
+    super.activationDiceThrowValueTransformer,
+    super.postEffects,
+    super.elapsedDurationUnits,
+    super.removeOnUnapply,
+    super.statusMessageTitle,
+    super.statusMessageText,
+    super.active,
+    required this.level,
+    required this.injury,
+  })
+    : super(target: EntityEffectTarget.injury);
+
+  final Injury level;
+  final InflictedInjury injury;
+
+  @override
+  void apply({required EntityBase target, DiceThrowEvaluation? activationDiceThrowEvaluation}) {
+    if(!canApply(target: target)) return;
+
+    super.apply(target: target, activationDiceThrowEvaluation: activationDiceThrowEvaluation);
+    target.injuries.manager.heal(
+      level,
+      injury: injury,
+    );
+  }
+
+  @override
+  Map<String, dynamic> effectToJson() =>
+      _$EntityEffectHealInflictedInjuryToJson(this);
+
+  factory EntityEffectHealInflictedInjury.fromJson(Map<String, dynamic> json) =>
+      _$EntityEffectHealInflictedInjuryFromJson(json);
+}

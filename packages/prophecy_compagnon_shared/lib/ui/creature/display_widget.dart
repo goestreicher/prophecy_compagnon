@@ -181,6 +181,7 @@ class _CreatureDisplayWidgetState extends State<CreatureDisplayWidget> {
                                   ),
                                 ),
                                 EntityDisplayInjuriesWidget(
+                                  entityId: creature.id,
                                   injuries: creature.injuries.manager,
                                 ),
                               ],

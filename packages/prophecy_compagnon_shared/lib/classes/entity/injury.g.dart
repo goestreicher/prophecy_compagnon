@@ -31,6 +31,7 @@ const _$InjuryHealingMethodEnumMap = {
 
 InflictedInjury _$InflictedInjuryFromJson(Map<String, dynamic> json) =>
     InflictedInjury(
+      uuid: json['uuid'] as String?,
       remainingHealingDays: (json['remaining_healing_days'] as num).toInt(),
       properties: json['properties'] == null
           ? null
@@ -41,6 +42,7 @@ InflictedInjury _$InflictedInjuryFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$InflictedInjuryToJson(InflictedInjury instance) =>
     <String, dynamic>{
+      'uuid': instance.uuid,
       'remaining_healing_days': instance.remainingHealingDays,
       'properties': instance.properties.toJson(),
     };
