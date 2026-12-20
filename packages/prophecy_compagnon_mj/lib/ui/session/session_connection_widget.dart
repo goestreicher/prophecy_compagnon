@@ -22,11 +22,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_mj/classes/session/clients/session_message_bus_local_client.dart';
 import 'package:prophecy_compagnon_mj/classes/session/session_message_bus.dart';
 import 'package:prophecy_compagnon_mj/ui/session/pc_review_dialog.dart';
-import 'package:prophecy_compagnon_shared/classes/character/tendencies.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_result.dart';
-import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
-import 'package:prophecy_compagnon_shared/classes/human_character.dart';
 import 'package:prophecy_compagnon_shared/classes/player_character.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
@@ -37,8 +34,6 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/management/co
 import 'package:prophecy_compagnon_shared/classes/session/messages/management/join_request.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message_response.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart';
-import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_property_status.dart';
 import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
 import 'package:prophecy_compagnon_shared/ui/session/entity_dice_throw_dialog.dart';
 
@@ -150,12 +145,6 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
       }
       else if (m is SessionActionDiceThrowRequestMessage) {
         _doDiceThrow(m);
-      }
-      else if (m is SessionEntitySetPropertyMessage) {
-        _doEntitySetProperty(m);
-      }
-      else if (m is SessionEntityEffectMessage) {
-        _doEntityEffect(m);
       }
     }
     on SessionMessageBusClientException catch(e) {
@@ -322,60 +311,6 @@ class _SessionConnectionWidgetState extends State<SessionConnectionWidget> {
         diceThrowResult: result.first.result,
       )
     );
-  }
-
-  void _doEntitySetProperty(SessionEntitySetPropertyMessage m) {
-    var entity = widget.client.session?.entity(m.entityId);
-    if(entity == null || entity is! HumanCharacter) return;
-
-    switch(m.property) {
-      case EntityMessageProperty.useLuckPoints:
-        entity.usedLuck += m.value as int;
-      case EntityMessageProperty.gainLuckPoints:
-        entity.gainLuckPoints(m.value as int);
-      case EntityMessageProperty.useProficiencyPoints:
-        entity.usedProficiency += m.value as int;
-      case EntityMessageProperty.gainProficiencyPoints:
-        entity.gainProficiencyPoints(m.value as int);
-      case EntityMessageProperty.updateTendency:
-        entity.tendencies.update(m.value as CharacterTendencyUpdate);
-      case EntityMessageProperty.addCumulativeAttackMalus:
-        entity.cumulativeAttackMalus += (m.value as int);
-      case EntityMessageProperty.setCumulativeAttackMalus:
-        entity.cumulativeAttackMalus = (m.value as int);
-      case EntityMessageProperty.addCumulativeDefenseMalus:
-        entity.cumulativeDefenseMalus += (m.value as int);
-      case EntityMessageProperty.setCumulativeDefenseMalus:
-        entity.cumulativeDefenseMalus = (m.value as int);
-      case EntityMessageProperty.gainExperience:
-        if(entity is PlayerCharacter) {
-          entity.experience += (m.value as int);
-        }
-    }
-  }
-
-  void _doEntityEffect(SessionEntityEffectMessage m) {
-    var entity = widget.client.session?.entity(m.entityId);
-    if(entity == null) return;
-
-    if(m is SessionEntityAddEffectMessage) {
-      entity.effects.add(m.effect);
-      if(m.effect.canApply(target: entity, activationDiceThrowEvaluation: m.activationDiceThrowEvaluation)) {
-        m.effect.apply(
-          target: entity,
-          activationDiceThrowEvaluation: m.activationDiceThrowEvaluation
-        );
-      }
-    }
-    else if(m is SessionEntityUnapplyEffectMessage) {
-      var candidates = entity.effects.where((EntityEffect e) => e.id == m.effectId);
-      if(candidates.isNotEmpty) {
-        candidates.first.unapply(target: entity);
-        if(candidates.first.removeOnUnapply) {
-          entity.effects.remove(candidates.first);
-        }
-      }
-    }
   }
 }
 
