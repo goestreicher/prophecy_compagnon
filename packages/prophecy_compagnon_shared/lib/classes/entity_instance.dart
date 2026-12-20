@@ -173,6 +173,8 @@ class EntityInstance extends EntityBase with MagicUser {
       for(var sp in s.specializations) {
         i.addSpecialization(sp.skill).value = sp.value;
       }
+
+      instance.skills.add(i);
     }
 
     for(var e in entity.equipment) {
