@@ -13,6 +13,7 @@ import "package:prophecy_compagnon_shared/classes/session/messages/encounter/tur
 import "package:prophecy_compagnon_shared/classes/session/messages/encounter/turn/set_combat_action.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/management/client_init.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/management/connection_status.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/management/get_entity_model.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/management/join_request.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/management/request_master.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/map/get_movement_path.dart";
@@ -127,6 +128,16 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionClientDisconnected",
     (Map<String, dynamic> json) => SessionClientDisconnected.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionGetEntityModel",
+    (Map<String, dynamic> json) => SessionGetEntityModel.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionGetEntityModelResponse",
+    (Map<String, dynamic> json) => SessionGetEntityModelResponse.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(

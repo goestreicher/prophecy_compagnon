@@ -30,7 +30,7 @@ class SessionClientInit extends SessionMessage {
   })
     : super(
         destination: SessionMessage.masterIdentifier,
-        waitResponseTimeout: 10,
+        waitResponseTimeout: 20,
       );
 
   @override

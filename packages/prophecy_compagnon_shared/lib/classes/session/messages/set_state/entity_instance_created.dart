@@ -17,7 +17,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
+import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/management/get_entity_model.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_set_state.dart';
 
@@ -35,8 +37,23 @@ class SessionEntityInstanceCreated extends SessionSetStateMessage {
   final EntityInstance entity;
 
   @override
-  void apply(GameSession session) {
-    session.entities.add(entity);
+  Future<void> apply(GameSession session) async {
+    var model = await EntityInstanceModelRetriever.instance.retrieveModel(
+      entity.modelSpecification
+    );
+    if(model == null) {
+      // The response is not used, as its .fromJson() method should have
+      // created the model in the cache if it's been returned.
+      await SessionMessageBusClient.instance!
+        .publishAndWaitForResponse(
+          SessionGetEntityModel(modelSpecification: entity.modelSpecification)
+        );
+    }
+
+    await entity.loadModel();
+    if(entity.model != null) {
+      session.entities.add(entity);
+    }
   }
 
   @override
