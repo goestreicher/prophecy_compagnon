@@ -48,6 +48,10 @@ class EntityEditWeaponsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
+    if(!entity.equipment.any((Equipment e) => e is Weapon || e is Shield)) {
+      return SizedBox.shrink();
+    }
+
     return WidgetGroupContainer(
       title: Text(
         'Armes & Boucliers',

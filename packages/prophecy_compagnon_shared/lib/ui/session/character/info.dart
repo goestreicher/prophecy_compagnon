@@ -20,6 +20,7 @@ import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/status_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/info/view_actions.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/info/view_attributes.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/info/view_equipment.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/info/view_injuries.dart';
 
 class SessionCharacterInfoWidget extends StatefulWidget {
@@ -45,12 +46,16 @@ class _SessionCharacterInfoWidgetState extends State<SessionCharacterInfoWidget>
         viewWidget = SessionCharacterInfoViewActions(
           character: widget.character
         );
-      case _SessionCharacterInfoSelectedView.injuries:
-        viewWidget = SessionCharacterInfoViewInjuries(
-          character: widget.character
-        );
       case _SessionCharacterInfoSelectedView.attributes:
         viewWidget = SessionCharacterInfoViewAttributes(
+          character: widget.character
+        );
+      case _SessionCharacterInfoSelectedView.equipment:
+        viewWidget = SessionCharacterInfoViewEquipment(
+          character: widget.character
+        );
+      case _SessionCharacterInfoSelectedView.injuries:
+        viewWidget = SessionCharacterInfoViewInjuries(
           character: widget.character
         );
     }
@@ -95,6 +100,15 @@ class _SessionCharacterInfoWidgetState extends State<SessionCharacterInfoWidget>
                         },
                       ),
                       _SessionCharacterInfoSelectViewWidget(
+                        view: _SessionCharacterInfoSelectedView.equipment,
+                        selected: selectedView == _SessionCharacterInfoSelectedView.equipment,
+                        onSelected: () {
+                          setState(() {
+                            selectedView = _SessionCharacterInfoSelectedView.equipment;
+                          });
+                        },
+                      ),
+                      _SessionCharacterInfoSelectViewWidget(
                         view: _SessionCharacterInfoSelectedView.attributes,
                         selected: selectedView == _SessionCharacterInfoSelectedView.attributes,
                         onSelected: () {
@@ -119,6 +133,7 @@ class _SessionCharacterInfoWidgetState extends State<SessionCharacterInfoWidget>
 enum _SessionCharacterInfoSelectedView {
   actions(title: 'Actions'),
   attributes(title: 'Attributs'),
+  equipment(title: 'Équipment'),
   injuries(title: 'Blessures'),
   ;
 

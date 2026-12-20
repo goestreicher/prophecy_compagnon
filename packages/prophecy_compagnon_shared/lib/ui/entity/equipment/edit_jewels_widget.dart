@@ -18,6 +18,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/enums.dart';
+import 'package:prophecy_compagnon_shared/classes/equipment/equipment.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/jewel.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/jewel_equip_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/jewel_picker_dialog.dart';
@@ -40,6 +41,10 @@ class EntityEditJewelsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
+
+    if(!entity.equipment.any((Equipment e) => e is Jewel)) {
+      return SizedBox.shrink();
+    }
 
     return WidgetGroupContainer(
       title: Text(

@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/cloth.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/enums.dart';
+import 'package:prophecy_compagnon_shared/classes/equipment/equipment.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/cloth_equip_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/cloth_picker_dialog.dart';
 import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
@@ -40,6 +41,10 @@ class EntityEditClothesWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
+
+    if(!entity.equipment.any((Equipment e) => e is Cloth)) {
+      return SizedBox.shrink();
+    }
 
     return WidgetGroupContainer(
       title: Text(

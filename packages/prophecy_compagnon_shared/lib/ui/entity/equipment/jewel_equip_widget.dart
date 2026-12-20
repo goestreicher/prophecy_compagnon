@@ -63,8 +63,7 @@ class JewelEquipWidget extends StatelessWidget {
           spacing: 8.0,
           children: [
             ...leading,
-            JewelInfoWidget(jewel: jewel),
-            const Spacer(),
+            Expanded(child: JewelInfoWidget(jewel: jewel)),
             ToggleEquipmentStorageWidget(
               entity: entity,
               equipment: jewel,

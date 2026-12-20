@@ -67,8 +67,7 @@ class WeaponEquipWidget extends StatelessWidget {
           children: [
             for(var w in leading)
               w,
-            WeaponInfoWidget(weapon: weapon),
-            const Spacer(),
+            Expanded(child: WeaponInfoWidget(weapon: weapon)),
             ToggleEquipmentStorageWidget(
               entity: entity,
               equipment: weapon,

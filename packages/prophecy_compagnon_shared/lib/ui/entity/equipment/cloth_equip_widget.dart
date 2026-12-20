@@ -63,8 +63,7 @@ class ClothEquipWidget extends StatelessWidget {
           spacing: 8.0,
           children: [
             ...leading,
-            ClothInfoWidget(cloth: cloth),
-            const Spacer(),
+            Expanded(child: ClothInfoWidget(cloth: cloth)),
             ToggleEquipmentStorageWidget(
               entity: entity,
               equipment: cloth,

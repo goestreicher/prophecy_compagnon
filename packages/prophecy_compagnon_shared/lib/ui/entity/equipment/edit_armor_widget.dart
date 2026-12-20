@@ -20,6 +20,7 @@ import 'package:prophecy_compagnon_shared/classes/entity/abilities.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/armor.dart';
 import 'package:prophecy_compagnon_shared/classes/equipment/enums.dart';
+import 'package:prophecy_compagnon_shared/classes/equipment/equipment.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/armor_equip_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/equipment/armor_picker_dialog.dart';
 import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
@@ -43,6 +44,10 @@ class EntityEditArmorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
+
+    if(!entity.equipment.any((Equipment e) => e is Armor)) {
+      return SizedBox.shrink();
+    }
 
     return WidgetGroupContainer(
       title: Text(

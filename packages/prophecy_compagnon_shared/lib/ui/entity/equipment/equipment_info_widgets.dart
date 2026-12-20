@@ -65,78 +65,102 @@ class WeaponInfoWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: '\u{2694} ${weapon.name}',
-              ),
-              if(weapon.model.unique)
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: Tooltip(
-                        message: 'Unique',
-                        child: Icon(
-                          Icons.looks_one_outlined,
-                          size: 18,
-                        ),
-                      ),
+                    TextSpan(
+                      text: '\u{2694} ${weapon.name}',
                     ),
-                  ]
-                ),
-              if(weapon.description.isNotEmpty)
-                TextSpan(
-                  children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              DismissibleDialog<void>(
-                                title: weapon.name,
-                                content: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minWidth: 400,
-                                    maxWidth: 400,
-                                    maxHeight: 400,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: Text(
-                                      weapon.description,
-                                    ),
-                                  )
-                                )
-                              )
-                            );
-                          },
-                          child: Icon(
-                            Icons.info_outline,
-                            size: 18,
+                    if(weapon.model.unique)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: Tooltip(
+                              message: 'Unique',
+                              child: Icon(
+                                Icons.looks_one_outlined,
+                                size: 18,
+                              ),
+                            ),
                           ),
-                        ),
-                      )
-                    ),
+                        ]
+                      ),
+                    if(weapon.description.isNotEmpty)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    DismissibleDialog<void>(
+                                      title: weapon.name,
+                                      content: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minWidth: 400,
+                                          maxWidth: 400,
+                                          maxHeight: 400,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
+                                            weapon.description,
+                                          ),
+                                        )
+                                      )
+                                    )
+                                  );
+                                },
+                                child: Icon(
+                                  Icons.info_outline,
+                                  size: 18,
+                                ),
+                              ),
+                            )
+                          ),
+                        ]
+                      ),
                   ]
                 ),
-            ]
-          ),
-          style: theme.textTheme.titleMedium,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ],
         ),
-        Text(
-          'Dégats $damage',
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Dégats $damage',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
-        Text(
-          infoLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                infoLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
-        Text(
-          typeLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                typeLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -161,77 +185,101 @@ class ShieldInfoWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '\u{1F6E1} ${shield.name}'),
-              if(shield.model.unique)
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: Tooltip(
-                        message: 'Unique',
-                        child: Icon(
-                          Icons.looks_one_outlined,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ]
-                ),
-              if(shield.description.isNotEmpty)
-                TextSpan(
-                  children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              DismissibleDialog<void>(
-                                title: shield.name,
-                                content: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minWidth: 400,
-                                    maxWidth: 400,
-                                    maxHeight: 400,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: Text(
-                                      shield.description,
-                                    ),
-                                  )
-                                )
-                              )
-                            );
-                          },
-                          child: Icon(
-                            Icons.info_outline,
-                            size: 18,
+                    TextSpan(text: '\u{1F6E1} ${shield.name}'),
+                    if(shield.model.unique)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: Tooltip(
+                              message: 'Unique',
+                              child: Icon(
+                                Icons.looks_one_outlined,
+                                size: 18,
+                              ),
+                            ),
                           ),
-                        ),
-                      )
-                    ),
-                  ]
+                        ]
+                      ),
+                    if(shield.description.isNotEmpty)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    DismissibleDialog<void>(
+                                      title: shield.name,
+                                      content: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minWidth: 400,
+                                          maxWidth: 400,
+                                          maxHeight: 400,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
+                                            shield.description,
+                                          ),
+                                        )
+                                      )
+                                    )
+                                  );
+                                },
+                                child: Icon(
+                                  Icons.info_outline,
+                                  size: 18,
+                                ),
+                              ),
+                            )
+                          ),
+                        ]
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          style: theme.textTheme.titleMedium,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ],
         ),
-        Text(
-          'Protection : ${shield.protection()} / Pénalité : ${(shield.model as ShieldModel).penalty}',
-          style: theme.textTheme.bodyMedium,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Protection : ${shield.protection()} / Pénalité : ${(shield.model as ShieldModel).penalty}',
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
         ),
-        Text(
-          infoLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                infoLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
         if(shield.alias != null)
-          Text(
-            shield.model.name,
-            style: theme.textTheme.bodySmall,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  shield.model.name,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
       ],
     );
@@ -261,76 +309,100 @@ class ArmorInfoWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: '\u{1FA96} ${armor.name}'),
-              if(armor.model.unique)
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: Tooltip(
-                        message: 'Unique',
-                        child: Icon(
-                          Icons.looks_one_outlined,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ]
-                ),
-              if(armor.description.isNotEmpty)
-                TextSpan(
-                  children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              DismissibleDialog<void>(
-                                title: armor.name,
-                                content: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minWidth: 400,
-                                    maxWidth: 400,
-                                    maxHeight: 400,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: Text(
-                                      armor.description,
-                                    ),
-                                  )
-                                )
-                              )
-                            );
-                          },
-                          child: Icon(
-                            Icons.info_outline,
-                            size: 18,
+                    TextSpan(text: '\u{1FA96} ${armor.name}'),
+                    if(armor.model.unique)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: Tooltip(
+                              message: 'Unique',
+                              child: Icon(
+                                Icons.looks_one_outlined,
+                                size: 18,
+                              ),
+                            ),
                           ),
-                        ),
-                      )
-                    ),
-                  ]
+                        ]
+                      ),
+                    if(armor.description.isNotEmpty)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    DismissibleDialog<void>(
+                                      title: armor.name,
+                                      content: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minWidth: 400,
+                                          maxWidth: 400,
+                                          maxHeight: 400,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
+                                            armor.description,
+                                          ),
+                                        )
+                                      )
+                                    )
+                                  );
+                                },
+                                child: Icon(
+                                  Icons.info_outline,
+                                  size: 18,
+                                ),
+                              ),
+                            )
+                          ),
+                        ]
+                      ),
+                  ],
+                  style: theme.textTheme.titleMedium,
                 ),
-            ],
-            style: theme.textTheme.titleMedium,
-          ),
+              ),
+            ),
+          ],
         ),
-        Text(
-          'Protection : ${armor.protection()} / Pénalite : ${(armor.model as ArmorModel).penalty}',
-          style: theme.textTheme.bodyMedium,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Protection : ${armor.protection()} / Pénalite : ${(armor.model as ArmorModel).penalty}',
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
         ),
-        Text(
-          infoLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                infoLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
-        Text(
-          typeLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                typeLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         )
       ],
     );
@@ -355,72 +427,90 @@ class ClothInfoWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: cloth.name),
-              if(cloth.model.unique)
-                TextSpan(
-                    children: [
-                      TextSpan(text: ' '),
-                      WidgetSpan(
-                        child: Tooltip(
-                          message: 'Unique',
-                          child: Icon(
-                            Icons.looks_one_outlined,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    ]
-                ),
-              if(cloth.description.isNotEmpty)
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              DismissibleDialog<void>(
-                                title: cloth.name,
-                                content: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minWidth: 400,
-                                    maxWidth: 400,
-                                    maxHeight: 400,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: Text(
-                                      cloth.description,
-                                    ),
-                                  )
-                                )
-                              )
-                            );
-                          },
-                          child: Icon(
-                            Icons.info_outline,
-                            size: 18,
+                    TextSpan(text: cloth.name),
+                    if(cloth.model.unique)
+                      TextSpan(
+                          children: [
+                            TextSpan(text: ' '),
+                            WidgetSpan(
+                              child: Tooltip(
+                                message: 'Unique',
+                                child: Icon(
+                                  Icons.looks_one_outlined,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ]
+                      ),
+                    if(cloth.description.isNotEmpty)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    DismissibleDialog<void>(
+                                      title: cloth.name,
+                                      content: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minWidth: 400,
+                                          maxWidth: 400,
+                                          maxHeight: 400,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
+                                            cloth.description,
+                                          ),
+                                        )
+                                      )
+                                    )
+                                  );
+                                },
+                                child: Icon(
+                                  Icons.info_outline,
+                                  size: 18,
+                                ),
+                              ),
+                            )
                           ),
-                        ),
-                      )
+                        ]
                     ),
-                  ]
+                  ],
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        Text(
-          infoLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                infoLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
         if(cloth.alias != null)
-          Text(
-            cloth.model.name,
-            style: theme.textTheme.bodySmall,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  cloth.model.name,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
       ],
     );
@@ -445,73 +535,91 @@ class JewelInfoWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: jewel.name),
-              if(jewel.model.unique)
-                TextSpan(
-                    children: [
-                      TextSpan(text: ' '),
-                      WidgetSpan(
-                        child: Tooltip(
-                          message: 'Unique',
-                          child: Icon(
-                            Icons.looks_one_outlined,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    ]
-                ),
-              if(jewel.description.isNotEmpty)
+        Row(
+          children: [
+            Expanded(
+              child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: ' '),
-                    WidgetSpan(
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              DismissibleDialog<void>(
-                                title: jewel.name,
-                                content: ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minWidth: 400,
-                                    maxWidth: 400,
-                                    maxHeight: 400,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    child: Text(
-                                      jewel.description,
-                                    ),
-                                  )
-                                )
-                              )
-                            );
-                          },
-                          child: Icon(
-                            Icons.info_outline,
-                            size: 18,
+                    TextSpan(text: jewel.name),
+                    if(jewel.model.unique)
+                      TextSpan(
+                          children: [
+                            TextSpan(text: ' '),
+                            WidgetSpan(
+                              child: Tooltip(
+                                message: 'Unique',
+                                child: Icon(
+                                  Icons.looks_one_outlined,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ]
+                      ),
+                    if(jewel.description.isNotEmpty)
+                      TextSpan(
+                        children: [
+                          TextSpan(text: ' '),
+                          WidgetSpan(
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    DismissibleDialog<void>(
+                                      title: jewel.name,
+                                      content: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minWidth: 400,
+                                          maxWidth: 400,
+                                          maxHeight: 400,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Text(
+                                            jewel.description,
+                                          ),
+                                        )
+                                      )
+                                    )
+                                  );
+                                },
+                                child: Icon(
+                                  Icons.info_outline,
+                                  size: 18,
+                                ),
+                              ),
+                            )
                           ),
-                        ),
-                      )
-                    ),
-                  ]
+                        ]
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          style: theme.textTheme.titleMedium,
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ],
         ),
-        Text(
-          infoLine,
-          style: theme.textTheme.bodySmall,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                infoLine,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
         ),
         if(jewel.alias != null)
-          Text(
-            jewel.model.name,
-            style: theme.textTheme.bodySmall,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  jewel.model.name,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ],
           ),
       ],
     );

@@ -63,8 +63,7 @@ class ShieldEquipWidget extends StatelessWidget {
           children: [
             for(var w in leading)
               w,
-            ShieldInfoWidget(shield: shield),
-            const Spacer(),
+            Expanded(child: ShieldInfoWidget(shield: shield)),
             if(!entity.meetsEquipableRequirements(shield))
               Text(
                 'Pré-requis\n${entity.unmetEquipableRequirementsDescription(shield)}',

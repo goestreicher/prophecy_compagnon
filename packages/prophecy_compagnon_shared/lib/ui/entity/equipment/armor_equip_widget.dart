@@ -63,8 +63,7 @@ class ArmorEquipWidget extends StatelessWidget {
           spacing: 8.0,
           children: [
             ...leading,
-            ArmorInfoWidget(armor: armor),
-            const Spacer(),
+            Expanded(child: ArmorInfoWidget(armor: armor)),
             ToggleEquipmentStorageWidget(
               entity: entity,
               equipment: armor,
