@@ -43,7 +43,8 @@ class MapDeploymentWidget extends StatefulWidget {
     List<EntityBase>? npcs,
     this.onNpcAdded,
     this.onEntityDeployed,
-    this.showDeployed = true,
+    this.showDeployedPcs = true,
+    this.showDeployedNpcs = false,
     this.onEntityRemoved,
     this.onCreateEncounter,
   })
@@ -56,7 +57,8 @@ class MapDeploymentWidget extends StatefulWidget {
   final List<EntityBase> npcs;
   final void Function(EntityInstance)? onNpcAdded;
   final void Function(String)? onEntityDeployed;
-  final bool showDeployed;
+  final bool showDeployedPcs;
+  final bool showDeployedNpcs;
   final void Function(String)? onEntityRemoved;
   final void Function(SessionEncounter)? onCreateEncounter;
 
@@ -73,6 +75,10 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
   void initState() {
     super.initState();
 
+    updateDeployed();
+  }
+
+  void updateDeployed() {
     for(var entry in widget.map.items) {
       if(widget.pcs.any((PlayerCharacter p) => p.id == entry.key)) {
         deployedPcs.add(entry.key);
@@ -83,6 +89,7 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
       else if(
           entry.value is SessionMapEntityItem
           && (entry.value as SessionMapEntityItem).entity is EntityInstance
+          && !additionalNpcs.contains((entry.value as SessionMapEntityItem).entity)
       ) {
         additionalNpcs.add(
           (entry.value as SessionMapEntityItem).entity as EntityInstance
@@ -96,7 +103,7 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
     var theme = Theme.of(context);
     var deploymentWidgets = <Widget>[];
 
-    if(widget.pcs.isNotEmpty && (widget.showDeployed || deployedPcs.length < widget.pcs.length)) {
+    if(widget.pcs.isNotEmpty && (widget.showDeployedPcs || deployedPcs.length < widget.pcs.length)) {
       deploymentWidgets.add(
         _MapEntityDeploymentWidget(
           title: Text(
@@ -105,10 +112,13 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
               .copyWith(color: theme.colorScheme.onPrimary),
           ),
           entities: widget.pcs
-            .where((EntityBase e) => widget.showDeployed || !deployedPcs.contains(e.id))
+            .where((EntityBase e) => widget.showDeployedPcs || !deployedPcs.contains(e.id))
             .toList(),
+          showVisibilityToggle: false,
           onEntityDeployed: (String id) {
-            deployedPcs.add(id);
+            setState(() {
+              deployedPcs.add(id);
+            });
             widget.onEntityDeployed?.call(id);
           },
           onEntityRemoved: (String id) {
@@ -123,7 +133,9 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
               );
             }
 
-            deployedPcs.remove(id);
+            setState(() {
+              deployedPcs.remove(id);
+            });
             widget.onEntityRemoved?.call(id);
           },
         )
@@ -133,11 +145,11 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
     var allNpcs = <EntityBase>[];
     allNpcs.addAll(
       widget.npcs
-        .where((EntityBase e) => widget.showDeployed || !deployedNpcs.contains(e.id))
+        .where((EntityBase e) => widget.showDeployedNpcs || !deployedNpcs.contains(e.id))
     );
     allNpcs.addAll(
       additionalNpcs
-        .where((EntityBase e) => widget.showDeployed || !deployedNpcs.contains(e.id))
+        .where((EntityBase e) => widget.showDeployedNpcs || !deployedNpcs.contains(e.id))
     );
 
     deploymentWidgets.add(
@@ -156,7 +168,7 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
         },
         onEntityRemoved: (String id) {
           SessionMessageBusClient.instance?.publish(
-              SessionEntityInstanceDeleted(entityId: id)
+            SessionEntityInstanceDeleted(entityId: id)
           );
 
           setState(() {
@@ -164,10 +176,10 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
               widget.map.removeItem(widget.map.items[id]!);
 
               SessionMessageBusClient.instance?.publish(
-                  SessionEntityMapRemoveMessage(
-                    entityId: id,
-                    mapId: widget.map.background.uuid,
-                  )
+                SessionEntityMapRemoveMessage(
+                  entityId: id,
+                  mapId: widget.map.background.uuid,
+                )
               );
             }
 
@@ -294,10 +306,11 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
   }
 }
 
-class _MapEntityDeploymentWidget extends StatelessWidget {
+class _MapEntityDeploymentWidget extends StatefulWidget {
   const _MapEntityDeploymentWidget({
     required this.title,
     required this.entities,
+    this.showVisibilityToggle = true,
     this.onEntityDeployed,
     this.onEntityRemoved,
     this.addEntityWidget,
@@ -305,29 +318,58 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
 
   final Widget title;
   final List<EntityBase> entities;
+  final bool showVisibilityToggle;
   final void Function(String)? onEntityDeployed;
   final void Function(String)? onEntityRemoved;
   final Widget? addEntityWidget;
+
+  @override
+  State<_MapEntityDeploymentWidget> createState() => _MapEntityDeploymentWidgetState();
+}
+
+class _MapEntityDeploymentWidgetState extends State<_MapEntityDeploymentWidget> {
+  bool deployedEntityVisible = true;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       spacing: 8.0,
       children: [
-        title,
+        widget.title,
+        if(widget.showVisibilityToggle)
+          Row(
+            spacing: 8.0,
+            children: [
+              Switch(
+                value: deployedEntityVisible,
+                onChanged: (bool v) {
+                  setState(() {
+                    deployedEntityVisible = v;
+                  });
+                },
+              ),
+              Expanded(
+                child: const Text(
+                  'PNJs visibles par les joueurs'
+                ),
+              ),
+            ]
+          ),
         ListView.builder(
-          itemCount: entities.length,
+          itemCount: widget.entities.length,
           shrinkWrap: true,
           itemBuilder: (BuildContext context, int index) {
             return Padding(
               padding: const EdgeInsets.all(8.0),
               child: Draggable<SessionMapItem>(
-                data: SessionMapEntityItem(entity: entities[index]),
+                data: SessionMapEntityItem(
+                  entity: widget.entities[index],
+                ),
                 dragAnchorStrategy: (_, _, _) {
                   return Offset(MapDeploymentWidget.feedbackWidgetSize.width/2, MapDeploymentWidget.feedbackWidgetSize.height/2);
                 },
                 feedback: EntityPillWidget(
-                  entity: entities[index],
+                  entity: widget.entities[index],
                   width: MapDeploymentWidget.feedbackWidgetSize.width,
                   height: MapDeploymentWidget.feedbackWidgetSize.height,
                 ),
@@ -341,7 +383,7 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
                 ),
                 onDragEnd: (DraggableDetails details) {
                   if(details.wasAccepted) {
-                    onEntityDeployed?.call(entities[index].id);
+                    widget.onEntityDeployed?.call(widget.entities[index].id);
                   }
                 },
                 child: Card(
@@ -351,19 +393,19 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
                       spacing: 8.0,
                       children: [
                         EntityPillWidget(
-                          entity: entities[index],
+                          entity: widget.entities[index],
                           width: 40.0,
                           height: 40.0,
                         ),
                         Expanded(
                           child: Text(
-                            entities[index].name,
+                            widget.entities[index].name,
                           ),
                         ),
-                        if(onEntityRemoved != null)
+                        if(widget.onEntityRemoved != null)
                           IconButton(
                             onPressed: () {
-                              onEntityRemoved!(entities[index].id);
+                              widget.onEntityRemoved!(widget.entities[index].id);
                             },
                             icon: Icon(Icons.cancel_outlined),
                             constraints: const BoxConstraints(),
@@ -378,7 +420,7 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
             );
           }
         ),
-        ?addEntityWidget,
+        ?widget.addEntityWidget,
       ],
     );
   }

@@ -276,7 +276,49 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
                 // no-op but required to trigger a redraw
               });
             },
-            deploymentWidget: MapDeploymentWidget(
+            deploymentWidget: SingleChildScrollView(
+              child: MapDeploymentWidget(
+                map: widget.map,
+                pcs: encounter.characters,
+                npcs: encounter.npcs,
+                onNpcAdded: (EntityInstance entity) {
+                  setState(() {
+                    encounter.npcs.add(entity);
+                    updateEncounterStatus();
+                  });
+                },
+                onEntityDeployed: (String id) {
+                  setState(() {
+                    deployed.add(id);
+                    updateEncounterStatus();
+                  });
+                },
+                showDeployedPcs: false,
+                onEntityRemoved: (String id) {
+                  encounter.removePlayerCharacter(id);
+                  encounter.removeNpc(id);
+                  setState(() {
+                    deployed.remove(id);
+                    updateEncounterStatus();
+                  });
+                },
+              ),
+            ),
+          ),
+        )
+      );
+    }
+
+    if(
+        [
+          SessionEncounterStatus.positioning,
+          SessionEncounterStatus.ready,
+        ].contains(encounter.status)
+    ) {
+      managementWidgets.add(
+        Expanded(
+          child: SingleChildScrollView(
+            child: MapDeploymentWidget(
               map: widget.map,
               pcs: encounter.characters,
               npcs: encounter.npcs,
@@ -292,7 +334,7 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
                   updateEncounterStatus();
                 });
               },
-              showDeployed: false,
+              showDeployedPcs: false,
               onEntityRemoved: (String id) {
                 encounter.removePlayerCharacter(id);
                 encounter.removeNpc(id);
@@ -303,42 +345,6 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
               },
             ),
           ),
-        )
-      );
-    }
-
-    if(
-        [
-          SessionEncounterStatus.positioning,
-          SessionEncounterStatus.ready,
-        ].contains(encounter.status)
-    ) {
-      managementWidgets.add(
-        MapDeploymentWidget(
-          map: widget.map,
-          pcs: encounter.characters,
-          npcs: encounter.npcs,
-          onNpcAdded: (EntityInstance entity) {
-            setState(() {
-              encounter.npcs.add(entity);
-              updateEncounterStatus();
-            });
-          },
-          onEntityDeployed: (String id) {
-            setState(() {
-              deployed.add(id);
-              updateEncounterStatus();
-            });
-          },
-          showDeployed: false,
-          onEntityRemoved: (String id) {
-            encounter.removePlayerCharacter(id);
-            encounter.removeNpc(id);
-            setState(() {
-              deployed.remove(id);
-              updateEncounterStatus();
-            });
-          },
         )
       );
     }
