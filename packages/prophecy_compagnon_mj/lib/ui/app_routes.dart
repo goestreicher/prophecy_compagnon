@@ -71,203 +71,193 @@ final mainAppRoutes = [
       WelcomePage(),
   ),
   MainAppRoute(
-    path: '/sessions',
+    path: '/sessions/list',
     builder: (BuildContext context, GoRouterState state) =>
       SessionsListPage(),
     icon: Icon(Symbols.tactic_rounded),
     label: Text('Sessions'),
-    routes: [
-      MainAppRoute(
-        path: '/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-            SessionPlayPage(
-              uuid: state.pathParameters['uuid']!,
-            ),
-        isFullScreen: true,
-      )
-    ]
   ),
   MainAppRoute(
-    path: '/tables',
+    path: '/sessions/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      SessionPlayPage(
+        uuid: state.pathParameters['uuid']!,
+      ),
+    isFullScreen: true,
+  ),
+  MainAppRoute(
+    path: '/tables/list',
     builder: (BuildContext context, GoRouterState state) =>
       TablesListPage(),
     icon: Icon(Symbols.groups),
     label: Text('Tables'),
-    routes: [
-      MainAppRoute(
-        path: '/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          TableEditPage(
-            uuid: state.pathParameters['uuid']!,
-          ),
-        isFullScreen: true,
-        routes: [
-          MainAppRoute(
-            path: '/wizard/pc',
-            builder: (BuildContext context, GoRouterState state) =>
-              PlayerCharacterWizard(
-                tableUuid: state.pathParameters['uuid']!
-              ),
-          ),
-          MainAppRoute(
-            path: '/pc/:pcUuid',
-            builder: (BuildContext context, GoRouterState state) =>
-              TableEditPage(
-                uuid: state.pathParameters['uuid']!,
-                selectedPcId: state.pathParameters['pcUuid']!,
-              ),
-            isFullScreen: true,
-          ),
-        ]
-      ),
-    ]
   ),
   MainAppRoute(
-    path: '/scenarios',
+    path: '/tables/:uuid',
+      builder: (BuildContext context, GoRouterState state) =>
+        TableEditPage(
+          uuid: state.pathParameters['uuid']!,
+        ),
+      isFullScreen: true,
+      routes: [
+        MainAppRoute(
+          path: '/wizard/pc',
+          builder: (BuildContext context, GoRouterState state) =>
+            PlayerCharacterWizard(
+              tableUuid: state.pathParameters['uuid']!
+            ),
+        ),
+        MainAppRoute(
+          path: '/pc/:pcUuid',
+          builder: (BuildContext context, GoRouterState state) =>
+            TableEditPage(
+              uuid: state.pathParameters['uuid']!,
+              selectedPcId: state.pathParameters['pcUuid']!,
+            ),
+          isFullScreen: true,
+        ),
+      ]
+  ),
+  MainAppRoute(
+    path: '/scenarios/list',
     builder: (BuildContext context, GoRouterState state) =>
       ScenariosListPage(),
     icon: Icon(Symbols.book),
     label: Text('Scénarios'),
-    routes: [
-      MainAppRoute(
-        path: '/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          ScenarioEditPage(uuid: state.pathParameters['uuid']!),
-        isFullScreen: true,
-        routes: [
-          MainAppRoute(
-            path: '/events',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.events
-              ),
-          ),
-          MainAppRoute(
-            path: '/npcs',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.npcs
-              ),
-          ),
-          MainAppRoute(
-            path: '/creatures',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.creatures
-              ),
-          ),
-          MainAppRoute(
-            path: '/places',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.places
-              ),
-          ),
-          MainAppRoute(
-            path: '/factions',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.factions
-              ),
-          ),
-          MainAppRoute(
-            path: '/encounters',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.encounters
-              ),
-          ),
-          MainAppRoute(
-            path: '/maps',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.maps
-              ),
-          ),
-          MainAppRoute(
-            path: '/equipment',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.equipment
-              ),
-          ),
-          MainAppRoute(
-            path: '/stars',
-            builder: (BuildContext context, GoRouterState state) =>
-              ScenarioEditPage(
-                uuid: state.pathParameters['uuid']!,
-                initialTab: ScenarioEditTab.stars
-              ),
-          ),
-        ]
-      ),
-    ]
   ),
   MainAppRoute(
-    path: '/npcs',
+    path: '/scenarios/:uuid',
+      builder: (BuildContext context, GoRouterState state) =>
+        ScenarioEditPage(uuid: state.pathParameters['uuid']!),
+      isFullScreen: true,
+      routes: [
+        MainAppRoute(
+          path: '/events',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.events
+            ),
+        ),
+        MainAppRoute(
+          path: '/npcs',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.npcs
+            ),
+        ),
+        MainAppRoute(
+          path: '/creatures',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.creatures
+            ),
+        ),
+        MainAppRoute(
+          path: '/places',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.places
+            ),
+        ),
+        MainAppRoute(
+          path: '/factions',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.factions
+            ),
+        ),
+        MainAppRoute(
+          path: '/encounters',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.encounters
+            ),
+        ),
+        MainAppRoute(
+          path: '/maps',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.maps
+            ),
+        ),
+        MainAppRoute(
+          path: '/equipment',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.equipment
+            ),
+        ),
+        MainAppRoute(
+          path: '/stars',
+          builder: (BuildContext context, GoRouterState state) =>
+            ScenarioEditPage(
+              uuid: state.pathParameters['uuid']!,
+              initialTab: ScenarioEditTab.stars
+            ),
+        ),
+      ]
+  ),
+  MainAppRoute(
+    path: '/npcs/list',
     builder: (BuildContext context, GoRouterState state) =>
       NPCsListPage(),
     icon: Icon(Symbols.face),
     label: Text('PNJs'),
-    routes: [
-      MainAppRoute(
-        path: '/create',
-        builder: (BuildContext context, GoRouterState state) =>
-          NPCCreatePage(),
-      ),
-      MainAppRoute(
-        path: '/clone/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          NPCClonePage(from: state.pathParameters['uuid']!),
-      ),
-      MainAppRoute(
-        path: '/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          NPCsListPage(selected: state.pathParameters['uuid']!),
-      ),
-      MainAppRoute(
-        path: '/:uuid/edit',
-        builder: (BuildContext context, GoRouterState state) =>
-          NPCEditPage(id: state.pathParameters['uuid']!),
-      ),
-    ]
   ),
   MainAppRoute(
-    path: '/creatures',
+    path: '/npcs/create',
+    builder: (BuildContext context, GoRouterState state) =>
+      NPCCreatePage(),
+  ),
+  MainAppRoute(
+    path: '/npcs/clone/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      NPCClonePage(from: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/npcs/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      NPCsListPage(selected: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/npcs/:uuid/edit',
+    builder: (BuildContext context, GoRouterState state) =>
+      NPCEditPage(id: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/creatures/list',
     builder: (BuildContext context, GoRouterState state) =>
       CreaturesListPage(),
     icon: Icon(CustomIcons.creature),
     label: Text('Créatures'),
-    routes: [
-      MainAppRoute(
-        path: '/create',
-        builder: (BuildContext context, GoRouterState state) =>
-          CreatureCreatePage(),
-      ),
-      MainAppRoute(
-        path: '/clone/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          CreatureClonePage(from: state.pathParameters['uuid']!),
-      ),
-      MainAppRoute(
-        path: '/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          CreaturesListPage(selected: state.pathParameters['uuid']!),
-      ),
-      MainAppRoute(
-        path: '/:uuid/edit',
-        builder: (BuildContext context, GoRouterState state) =>
-          CreatureEditPage(id: state.pathParameters['uuid']!),
-      ),
-    ]
+  ),
+  MainAppRoute(
+    path: '/creatures/create',
+    builder: (BuildContext context, GoRouterState state) =>
+      CreatureCreatePage(),
+  ),
+  MainAppRoute(
+    path: '/creatures/clone/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      CreatureClonePage(from: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/creatures/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      CreaturesListPage(selected: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/creatures/:uuid/edit',
+    builder: (BuildContext context, GoRouterState state) =>
+      CreatureEditPage(id: state.pathParameters['uuid']!),
   ),
   MainAppRoute(
     path: '/places',
@@ -312,33 +302,31 @@ final mainAppRoutes = [
     label: Text('Équipement'),
   ),
   MainAppRoute(
-    path: '/stars',
+    path: '/stars/list',
     builder: (BuildContext context, GoRouterState state) =>
       StarsListPage(),
     icon: Icon(Symbols.stars_2),
     label: Text('Étoiles'),
-    routes: [
-      MainAppRoute(
-        path: '/create',
-        builder: (BuildContext context, GoRouterState state) =>
-        StarCreatePage(),
-      ),
-      MainAppRoute(
-        path: '/clone/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          StarClonePage(from: state.pathParameters['uuid']!),
-      ),
-      MainAppRoute(
-        path: '/:uuid',
-        builder: (BuildContext context, GoRouterState state) =>
-          StarsListPage(selected: state.pathParameters['uuid']!),
-      ),
-      MainAppRoute(
-        path: '/:uuid/edit',
-        builder: (BuildContext context, GoRouterState state) =>
-          StarEditPage(id: state.pathParameters['uuid']!),
-      ),
-    ]
+  ),
+  MainAppRoute(
+    path: '/stars/create',
+    builder: (BuildContext context, GoRouterState state) =>
+      StarCreatePage(),
+  ),
+  MainAppRoute(
+    path: '/stars/clone/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      StarClonePage(from: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/stars/:uuid',
+    builder: (BuildContext context, GoRouterState state) =>
+      StarsListPage(selected: state.pathParameters['uuid']!),
+  ),
+  MainAppRoute(
+    path: '/stars/:uuid/edit',
+    builder: (BuildContext context, GoRouterState state) =>
+      StarEditPage(id: state.pathParameters['uuid']!),
   ),
   MainAppRoute(
     path: '/timeline',

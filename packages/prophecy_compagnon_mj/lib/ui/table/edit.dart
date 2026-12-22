@@ -440,7 +440,7 @@ class _TableEditPageState extends State<TableEditPage> {
                     icon: const Icon(Icons.close),
                     tooltip: 'Annuler',
                     onPressed: (selectedId != null || starSelected || !canCancel) ? null : () async {
-                      context.go('/tables');
+                      context.go('/tables/list');
                     },
                   ),
                   IconButton(
@@ -456,7 +456,7 @@ class _TableEditPageState extends State<TableEditPage> {
                       });
 
                       if(!context.mounted) return;
-                      context.go('/tables');
+                      context.go('/tables/list');
                     },
                   )
                 ],

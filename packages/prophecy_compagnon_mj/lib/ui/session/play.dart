@@ -123,7 +123,7 @@ class _SessionPlayPageState extends State<SessionPlayPage> with SingleTickerProv
                               isWorking = false;
                             });
                             if(!context.mounted) return;
-                            context.go('/sessions');
+                            context.go('/sessions/list');
                           },
                         ),
                       ],

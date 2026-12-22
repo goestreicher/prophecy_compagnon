@@ -31,7 +31,7 @@ class StarClonePage extends StatelessWidget {
       cloneFrom: from,
       onStarCreated: (Star? star) {
         if(star == null) {
-          context.go('/stars');
+          context.go('/stars/list');
         }
         else {
           context.go('/stars/${star.id}');

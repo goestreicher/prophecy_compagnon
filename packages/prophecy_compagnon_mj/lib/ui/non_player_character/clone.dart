@@ -31,7 +31,7 @@ class NPCClonePage extends StatelessWidget {
       cloneFrom: from,
       onNPCCreated: (NonPlayerCharacter? npc) {
         if(npc == null) {
-          context.go('/npcs');
+          context.go('/npcs/list');
         }
         else {
           context.go('/npcs/${npc.id}');

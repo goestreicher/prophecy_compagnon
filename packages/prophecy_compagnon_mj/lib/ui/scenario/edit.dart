@@ -326,7 +326,7 @@ class _ScenarioEditPageState extends State<ScenarioEditPage> {
                       onPressed: mainButtonsLocked ? null : () async {
                         await cancelPendingChanges();
                         if(!context.mounted) return;
-                        context.go('/scenarios');
+                        context.go('/scenarios/list');
                       },
                     ),
                     IconButton(
@@ -344,7 +344,7 @@ class _ScenarioEditPageState extends State<ScenarioEditPage> {
                         });
 
                         if(!context.mounted) return;
-                        context.go('/scenarios');
+                        context.go('/scenarios/list');
                       },
                     )
                   ],

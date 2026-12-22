@@ -31,7 +31,7 @@ class CreatureClonePage extends StatelessWidget {
       cloneFrom: from,
       onCreatureCreated: (Creature? creature) {
         if(creature == null) {
-          context.go('/creatures');
+          context.go('/creatures/list');
         }
         else {
           context.go('/creatures/${creature.id}');
