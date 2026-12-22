@@ -124,6 +124,10 @@ void registerStoreAdapters() {
     () => ScenarioStore(),
   );
   DataStorage.registerStoreAdapter(
+    GameSessionSummaryStore().storeCategory(),
+    () => GameSessionSummaryStore(),
+  );
+  DataStorage.registerStoreAdapter(
     GameSessionStore().storeCategory(),
     () => GameSessionStore(),
   );

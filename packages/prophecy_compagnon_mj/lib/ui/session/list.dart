@@ -31,8 +31,8 @@ class SessionsListPage extends StatefulWidget {
 
 class _SessionsListPageState extends State<SessionsListPage> {
   bool _isWorking = false;
-  late Future<List<GameSession>> _sessionsFuture;
-  List<GameSession> _sessions = <GameSession>[];
+  late Future<List<GameSessionSummary>> _sessionsFuture;
+  List<GameSessionSummary> _sessions = <GameSessionSummary>[];
 
   @override
   void initState() {
@@ -41,16 +41,16 @@ class _SessionsListPageState extends State<SessionsListPage> {
   }
 
   void loadSessionSummaries() {
-    _sessionsFuture = GameSessionStore().getAll();
+    _sessionsFuture = GameSessionSummaryStore().getAll();
   }
 
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
-    return FutureBuilder<List<GameSession>>(
+    return FutureBuilder<List<GameSessionSummary>>(
         future: _sessionsFuture,
-        builder: (BuildContext context, AsyncSnapshot<List<GameSession>> snapshot) {
+        builder: (BuildContext context, AsyncSnapshot<List<GameSessionSummary>> snapshot) {
           if(snapshot.connectionState != ConnectionState.done) {
             return FullPageLoadingWidget();
           }
@@ -61,7 +61,7 @@ class _SessionsListPageState extends State<SessionsListPage> {
 
           _sessions = snapshot.hasData
               ? snapshot.data!
-              : <GameSession>[];
+              : <GameSessionSummary>[];
 
           Widget mainArea;
           if (_sessions.isEmpty) {
@@ -83,8 +83,8 @@ class _SessionsListPageState extends State<SessionsListPage> {
                     },
                     child: ListTile(
                         title: Text(
-                          'Table: ${_sessions[index].table.name}\n'
-                          'Scénario: ${_sessions[index].scenario?.name ?? "Pas de scénario"} (jour ${_sessions[index].day+1})'
+                          'Table: ${_sessions[index].table}\n'
+                          'Scénario: ${_sessions[index].scenario ?? "Pas de scénario"} (jour ${_sessions[index].day+1})'
                         ),
                         subtitle: Text('Date: ${_sessions[index].currentDate.toFullString()}'),
                         trailing: IconButton(
@@ -112,7 +112,10 @@ class _SessionsListPageState extends State<SessionsListPage> {
                             setState(() {
                               _isWorking = true;
                             });
-                            await GameSessionStore().delete(_sessions[index]);
+                            var session = await GameSessionStore().get(_sessions[index].uuid);
+                            if(session != null) {
+                              await GameSessionStore().delete(session);
+                            }
                             setState(() {
                               _isWorking = false;
                               loadSessionSummaries();

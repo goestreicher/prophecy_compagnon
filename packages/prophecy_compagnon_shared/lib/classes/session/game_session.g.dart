@@ -6,6 +6,26 @@ part of 'game_session.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+GameSessionSummary _$GameSessionSummaryFromJson(Map<String, dynamic> json) =>
+    GameSessionSummary(
+      uuid: json['uuid'] as String,
+      table: json['table'] as String,
+      scenario: json['scenario'] as String?,
+      day: (json['day'] as num).toInt(),
+      currentDate: KorDate.fromJson(
+        json['current_date'] as Map<String, dynamic>,
+      ),
+    );
+
+Map<String, dynamic> _$GameSessionSummaryToJson(GameSessionSummary instance) =>
+    <String, dynamic>{
+      'uuid': instance.uuid,
+      'table': instance.table,
+      'scenario': instance.scenario,
+      'day': instance.day,
+      'current_date': instance.currentDate.toJson(),
+    };
+
 GameSession _$GameSessionFromJson(Map<String, dynamic> json) => GameSession(
   uuid: json['uuid'] as String?,
   master: json['master'] as String?,

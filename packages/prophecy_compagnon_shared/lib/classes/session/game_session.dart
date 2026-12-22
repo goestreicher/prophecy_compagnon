@@ -36,6 +36,24 @@ import 'package:uuid/uuid.dart';
 
 part 'game_session.g.dart';
 
+class GameSessionSummaryStore extends JsonStoreAdapter<GameSessionSummary> {
+  GameSessionSummaryStore();
+
+  @override
+  String storeCategory() => 'gameSessionSummaries';
+
+  @override
+  String key(GameSessionSummary object) => object.uuid;
+
+  @override
+  Future<GameSessionSummary> fromJsonRepresentation(Map<String, dynamic> j) async =>
+      GameSessionSummary.fromJson(j);
+
+  @override
+  Future<Map<String, dynamic>> toJsonRepresentation(GameSessionSummary object) async =>
+      object.toJson();
+}
+
 class GameSessionStore extends JsonStoreAdapter<GameSession> {
   GameSessionStore();
 
@@ -95,6 +113,8 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
     for(var e in object.entities) {
       await EntityInstanceStore().save(e);
     }
+
+    await GameSessionSummaryStore().save(object.summary);
   }
 
   @override
@@ -102,11 +122,36 @@ class GameSessionStore extends JsonStoreAdapter<GameSession> {
     for(var instance in object.entities) {
       await EntityInstanceStore().delete(instance);
     }
+
+    await GameSessionSummaryStore().delete(object.summary);
   }
 }
 
+@JsonSerializable()
+class GameSessionSummary {
+  GameSessionSummary({
+    required this.uuid,
+    required this.table,
+    this.scenario,
+    required this.day,
+    required this.currentDate,
+  });
+
+  String uuid;
+  String table;
+  String? scenario;
+  int day;
+  KorDate currentDate;
+
+  factory GameSessionSummary.fromJson(Map<String, dynamic> json) =>
+      _$GameSessionSummaryFromJson(json);
+
+  Map<String, dynamic> toJson() =>
+      _$GameSessionSummaryToJson(this);
+}
+
 @ScenarioDaysJsonConverter()
-@JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
+@JsonSerializable()
 class GameSession extends ChangeNotifier {
   static GameSession? instance;
 
@@ -199,6 +244,14 @@ class GameSession extends ChangeNotifier {
     }
     this.scenarioDay = scenarioDay ?? 0;
   }
+
+  GameSessionSummary get summary => GameSessionSummary(
+    uuid: uuid,
+    table: table.name,
+    scenario: scenario?.name,
+    day: day,
+    currentDate: currentDate
+  );
 
   final String uuid;
   String? master;

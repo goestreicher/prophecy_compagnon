@@ -65,10 +65,12 @@ class GameTableSummaryStore extends JsonStoreAdapter<GameTableSummary> {
   String key(GameTableSummary object) => object.uuid;
 
   @override
-  Future<GameTableSummary> fromJsonRepresentation(Map<String, dynamic> j) async => GameTableSummary.fromJson(j);
+  Future<GameTableSummary> fromJsonRepresentation(Map<String, dynamic> j) async =>
+      GameTableSummary.fromJson(j);
 
   @override
-  Future<Map<String, dynamic>> toJsonRepresentation(GameTableSummary object) async => object.toJson();
+  Future<Map<String, dynamic>> toJsonRepresentation(GameTableSummary object) async =>
+      object.toJson();
 }
 
 class GameTableStore extends JsonStoreAdapter<GameTable> {
