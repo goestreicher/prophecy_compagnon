@@ -100,7 +100,7 @@ class PlayerCharacterWizard extends StatelessWidget {
                           );
                         }
                         else {
-                          table.loadPlayers();
+                          await table.loadPlayers();
                           await PlayerCharacterStore().save(pc);
                           table.playerSummaries.add(pc.summary);
                           await GameTableStore().save(table);

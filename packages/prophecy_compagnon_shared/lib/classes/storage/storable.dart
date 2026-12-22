@@ -43,7 +43,7 @@ abstract class ObjectStoreAdapter<T> {
 
   Future<T?> get(String key) async {
     var representation = await getRaw(key);
-    return representation == null ? null : fromStoreRepresentation(representation);
+    return representation == null ? null : await fromStoreRepresentation(representation);
   }
 
   Future<String?> getRaw(String key) async {
