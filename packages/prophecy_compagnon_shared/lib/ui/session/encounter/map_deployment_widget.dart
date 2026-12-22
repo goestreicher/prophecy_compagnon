@@ -311,79 +311,75 @@ class _MapEntityDeploymentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(8.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8.0),
-        color: theme.colorScheme.outline,
-      ),
-      child: Column(
-        spacing: 8.0,
-        children: [
-          title,
-          ListView.builder(
-            itemCount: entities.length,
-            shrinkWrap: true,
-            itemBuilder: (BuildContext context, int index) {
-              return Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Draggable<SessionMapItem>(
-                  data: SessionMapEntityItem(entity: entities[index]),
-                  dragAnchorStrategy: (_, _, _) {
-                    return Offset(MapDeploymentWidget.feedbackWidgetSize.width/2, MapDeploymentWidget.feedbackWidgetSize.height/2);
-                  },
-                  feedback: EntityPillWidget(
-                    entity: entities[index],
-                    width: MapDeploymentWidget.feedbackWidgetSize.width,
-                    height: MapDeploymentWidget.feedbackWidgetSize.height,
-                  ),
-                  childWhenDragging: Container(
-                    width: 40.0,
-                    height: 40.0,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8.0),
-                      color: Colors.black54,
-                    ),
-                  ),
-                  onDragEnd: (DraggableDetails details) {
-                    if(details.wasAccepted) {
-                      onEntityDeployed?.call(entities[index].id);
-                    }
-                  },
-                  child: Row(
-                    spacing: 8.0,
-                    children: [
-                      EntityPillWidget(
-                        entity: entities[index],
-                        width: 40.0,
-                        height: 40.0,
-                      ),
-                      Expanded(
-                        child: Text(
-                          entities[index].name,
-                        ),
-                      ),
-                      if(onEntityRemoved != null)
-                        IconButton(
-                          onPressed: () {
-                            onEntityRemoved!(entities[index].id);
-                          },
-                          icon: Icon(Icons.cancel_outlined),
-                          constraints: const BoxConstraints(),
-                          padding: const EdgeInsets.all(4.0),
-                          iconSize: 18.0,
-                        )
-                    ],
+    return Column(
+      spacing: 8.0,
+      children: [
+        title,
+        ListView.builder(
+          itemCount: entities.length,
+          shrinkWrap: true,
+          itemBuilder: (BuildContext context, int index) {
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Draggable<SessionMapItem>(
+                data: SessionMapEntityItem(entity: entities[index]),
+                dragAnchorStrategy: (_, _, _) {
+                  return Offset(MapDeploymentWidget.feedbackWidgetSize.width/2, MapDeploymentWidget.feedbackWidgetSize.height/2);
+                },
+                feedback: EntityPillWidget(
+                  entity: entities[index],
+                  width: MapDeploymentWidget.feedbackWidgetSize.width,
+                  height: MapDeploymentWidget.feedbackWidgetSize.height,
+                ),
+                childWhenDragging: Container(
+                  width: 40.0,
+                  height: 64.0,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8.0),
+                    color: Colors.black54,
                   ),
                 ),
-              );
-            }
-          ),
-          ?addEntityWidget,
-        ],
-      ),
+                onDragEnd: (DraggableDetails details) {
+                  if(details.wasAccepted) {
+                    onEntityDeployed?.call(entities[index].id);
+                  }
+                },
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      spacing: 8.0,
+                      children: [
+                        EntityPillWidget(
+                          entity: entities[index],
+                          width: 40.0,
+                          height: 40.0,
+                        ),
+                        Expanded(
+                          child: Text(
+                            entities[index].name,
+                          ),
+                        ),
+                        if(onEntityRemoved != null)
+                          IconButton(
+                            onPressed: () {
+                              onEntityRemoved!(entities[index].id);
+                            },
+                            icon: Icon(Icons.cancel_outlined),
+                            constraints: const BoxConstraints(),
+                            padding: const EdgeInsets.all(4.0),
+                            iconSize: 18.0,
+                          )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+        ),
+        ?addEntityWidget,
+      ],
     );
   }
 }

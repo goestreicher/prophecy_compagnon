@@ -22,13 +22,12 @@ import 'package:prophecy_compagnon_shared/classes/session/board/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/board.dart';
+import 'package:prophecy_compagnon_shared/ui/colors.dart';
 import 'package:prophecy_compagnon_shared/ui/generic_image_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/board/item_widget.dart';
 import 'package:provider/provider.dart';
 
 const _sideBarPillWidth = 60.0;
-const _sideBarBackgroundColor = Color.fromARGB(255, 30, 31, 34);
-const _sideBarForegroundColor = Color.fromARGB(255, 232, 234, 231);
 
 class PlayBoardTab extends StatelessWidget {
   const PlayBoardTab({
@@ -44,7 +43,7 @@ class PlayBoardTab extends StatelessWidget {
         Container(
           width: _sideBarPillWidth + 20,
           decoration: BoxDecoration(
-            color: _sideBarBackgroundColor,
+            color: sessionBoardSidebarBackgroundColor,
           ),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
@@ -94,10 +93,10 @@ class PlayBoardTab extends StatelessWidget {
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: _sideBarBackgroundColor,
+              color: sessionBoardSidebarBackgroundColor,
               border: Border(
                 left: BorderSide(
-                  color: _sideBarForegroundColor.withAlpha(100),
+                  color: sessionBoardSidebarForegroundColor.withAlpha(100),
                   width: 1
                 ),
               ),
@@ -167,7 +166,7 @@ class _PlayBoardSideBar extends StatelessWidget {
                     '+',
                     style: theme.textTheme.headlineLarge!
                       .copyWith(
-                        color: _sideBarForegroundColor,
+                        color: sessionBoardSidebarForegroundColor,
                       ),
                   ),
                 ),

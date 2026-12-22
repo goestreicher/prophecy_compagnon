@@ -37,19 +37,31 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/session_messa
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/ticker.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_position_status.dart';
 import 'package:prophecy_compagnon_shared/classes/ticker.dart';
+import 'package:prophecy_compagnon_shared/ui/colors.dart';
+import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/action_select_dialog.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/execute_rank_action.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/turn_action_widget.dart';
 
+enum _ExpandedView {
+  rank,
+  overview,
+  deployment,
+}
+
 class TurnManagementWidget extends StatefulWidget {
   const TurnManagementWidget({
     super.key,
+    required this.turnNumber,
     required this.turn,
     required this.onTurnFinished,
+    this.deploymentWidget,
   });
 
+  final int turnNumber;
   final SessionEncounterTurn turn;
   final void Function() onTurnFinished;
+  final Widget? deploymentWidget;
 
   @override
   State<TurnManagementWidget> createState() => _TurnManagementWidgetState();
@@ -57,6 +69,11 @@ class TurnManagementWidget extends StatefulWidget {
 
 class _TurnManagementWidgetState extends State<TurnManagementWidget> {
   late StreamSubscription<SessionMessage> subscription;
+
+  _ExpandedView expandedView = _ExpandedView.rank;
+  final Map<_ExpandedView, ExpansibleController> expansionControllers =
+      <_ExpandedView, ExpansibleController>{};
+
   final List<SessionEncounterEntityAction> actions = <SessionEncounterEntityAction>[];
   final List<SessionEncounterEntityAction> approvedActions = <SessionEncounterEntityAction>[];
   final List<CombatAction> interpolatedActions = <CombatAction>[];
@@ -71,6 +88,11 @@ class _TurnManagementWidgetState extends State<TurnManagementWidget> {
         .stream
         .where((SessionMessage m) => m is SessionEncounterTurnMessage)
         .listen(onTurnMessage);
+
+    for(var v in _ExpandedView.values) {
+      expansionControllers[v] = ExpansibleController();
+    }
+    expansionControllers[expandedView]?.expand();
 
     setupRank();
   }
@@ -165,30 +187,112 @@ class _TurnManagementWidgetState extends State<TurnManagementWidget> {
     );
   }
 
+  void onExpansionChanged(bool expanded, _ExpandedView view) {
+    if(expanded) {
+      for(var entry in expansionControllers.entries) {
+        if(entry.key == view) continue;
+        entry.value.collapse();
+      }
+    }
+  }
+
+  Widget buildExpansionTile({
+    required _ExpandedView view,
+    required double contentHeight,
+    required Widget title,
+    required Widget body
+  }) {
+    return Material(
+      child: ExpansionTile(
+        controller: expansionControllers[view],
+        onExpansionChanged: (bool e) => onExpansionChanged(e, view),
+        backgroundColor: sessionBoardItemMapRightSideBackgroundColor,
+        collapsedBackgroundColor: sessionBoardItemMapRightSideBackgroundColor,
+        textColor: sessionBoardItemMapRightSideForegroundColor,
+        collapsedTextColor: sessionBoardItemMapRightSideForegroundColor,
+        iconColor: sessionBoardItemMapRightSideForegroundColor,
+        collapsedIconColor: sessionBoardItemMapRightSideForegroundColor
+          .withAlpha(80),
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: title,
+        children: [
+          SizedBox(
+            height: contentHeight,
+            child: body
+          ),
+        ],
+      )
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8.0,
-        children: [
-          Text(
-            'Rang ${widget.turn.currentRank}',
-            style: TextStyle(color: Colors.white),
-          ),
-          for(var a in actions)
-            TurnActionWidget(
-              action: a,
-              isActive: a.uuid == activeActionUuid,
-              locked: a.uuid ==  planningActionUuid,
-              onSetActive: () {
-                setState(() {
-                  activeActionUuid = a.uuid;
-                });
-              },
+    var theme = Theme.of(context);
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        var headersHeight = _ExpandedView.values.length * 48.0;
+        var maxHeight = (constraints.maxHeight - headersHeight).clamp(0.0, double.infinity);
+
+        return Column(
+          children: [
+            buildExpansionTile(
+              view: _ExpandedView.rank,
+              contentHeight: maxHeight,
+              title: Text(
+                'Tour ${widget.turnNumber} / Rang ${widget.turn.currentRank}',
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: sessionBoardItemMapRightSideForegroundColor,
+                ),
+              ),
+              body: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8.0,
+                  children: [
+                    for(var a in actions)
+                      TurnActionWidget(
+                        action: a,
+                        isActive: a.uuid == activeActionUuid,
+                        locked: a.uuid ==  planningActionUuid,
+                        onSetActive: () {
+                          setState(() {
+                            activeActionUuid = a.uuid;
+                          });
+                        },
+                      ),
+                  ],
+                ),
+              ),
             ),
-        ],
-      ),
+            buildExpansionTile(
+              view: _ExpandedView.overview,
+              contentHeight: maxHeight,
+              title: Text(
+                'Vue du tour',
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: sessionBoardItemMapRightSideForegroundColor,
+                ),
+              ),
+              body: _TurnOverviewWidget(
+                turn: widget.turn
+              ),
+            ),
+            buildExpansionTile(
+              view: _ExpandedView.deployment,
+              contentHeight: maxHeight,
+              title: Text(
+                'Déploiement',
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: sessionBoardItemMapRightSideForegroundColor,
+                ),
+              ),
+              body: widget.deploymentWidget ?? const Text('Déploiement impossible'),
+            ),
+          ],
+        );
+      }
     );
   }
 
@@ -562,5 +666,100 @@ class _TurnManagementWidgetState extends State<TurnManagementWidget> {
         )
       );
     }
+  }
+}
+
+class _TurnOverviewWidget extends StatelessWidget {
+  const _TurnOverviewWidget({
+    required this.turn,
+  });
+
+  final SessionEncounterTurn turn;
+
+  @override
+  Widget build(BuildContext context) {
+    Map<int, List<SessionEncounterEntityAction>> split =
+        <int, List<SessionEncounterEntityAction>>{};
+    for(var rank in turn.ranksWithActionFilter((SessionEncounterEntityAction a) => true)) {
+      split[rank] = turn.filteredActions(
+          (SessionEncounterEntityAction a) => a.rank == rank
+        )
+        .toList();
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16.0,
+        children: [
+          for(var e in split.entries)
+            _TurnRankActionsWidget(
+              currentRank: turn.currentRank,
+              rank: e.key,
+              actions: e.value,
+            )
+        ],
+      ),
+    );
+  }
+}
+
+class _TurnRankActionsWidget extends StatelessWidget {
+  const _TurnRankActionsWidget({
+    required this.currentRank,
+    required this.rank,
+    required this.actions,
+  });
+
+  final int currentRank;
+  final int rank;
+  final List<SessionEncounterEntityAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    var theme = Theme.of(context);
+
+    Color? bgColor;
+    if(rank > currentRank) {
+      bgColor = theme.disabledColor;
+    }
+    else if(rank < currentRank) {
+      bgColor = theme.colorScheme.surfaceContainerLow.withAlpha(220);
+    }
+
+    return Card(
+      color: bgColor,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        child: Column(
+          spacing: 4.0,
+          children: [
+            Text(
+              'Rang $rank',
+              style: theme.textTheme.bodyMedium,
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                alignment: WrapAlignment.start,
+                spacing: 8.0,
+                runSpacing: 8.0,
+                children: [
+                  for(var a in actions)
+                    Tooltip(
+                      message: a.entity.name,
+                      child: EntityPillWidget(
+                        entity: a.entity,
+                        width: 30.0,
+                        height: 30.0,
+                      ),
+                    )
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
   }
 }

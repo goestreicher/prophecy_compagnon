@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/session/board/item_map.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
+import 'package:prophecy_compagnon_shared/ui/colors.dart';
 import 'package:prophecy_compagnon_shared/ui/session/board/map_action_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/board/map_view_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/encounter_management_widget.dart';
@@ -46,23 +47,23 @@ class SessionBoardItemMapWidget extends StatelessWidget {
       rightSide = Container(
         width: 300,
         decoration: BoxDecoration(
-          color: Colors.white12,
+          color: sessionBoardItemMapRightSideBackgroundColor,
         ),
         child: Align(
           alignment: Alignment.topLeft,
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: ListenableBuilder(
-              listenable: messageBus.session!.encounter,
-              builder: (BuildContext context, Widget? child) {
-                if(messageBus.session!.encounter.value != null) {
-                  return EncounterManagementWidget(
-                    session: messageBus.session!,
-                    map: map,
-                  );
-                }
-                else {
-                  return MapDeploymentWidget(
+          child: ListenableBuilder(
+            listenable: messageBus.session!.encounter,
+            builder: (BuildContext context, Widget? child) {
+              if(messageBus.session!.encounter.value != null) {
+                return EncounterManagementWidget(
+                  session: messageBus.session!,
+                  map: map,
+                );
+              }
+              else {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: MapDeploymentWidget(
                     map: map,
                     pcs: messageBus.session!.table.players,
                     onCreateEncounter:
@@ -73,10 +74,10 @@ class SessionBoardItemMapWidget extends StatelessWidget {
                         map.encounter = encounter;
                         messageBus.session!.encounter.value = encounter;
                       },
-                  );
-                }
+                  ),
+                );
               }
-            ),
+            }
           ),
         ),
       );

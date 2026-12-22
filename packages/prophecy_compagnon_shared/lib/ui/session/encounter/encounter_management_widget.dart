@@ -160,7 +160,7 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
         );
       case SessionEncounterStatus.ongoing:
         stage = TextSpan(
-          text: 'Tour ${encounter.currentTurnNumber}',
+          text: 'En cours',
         );
       case SessionEncounterStatus.finished:
         stage = TextSpan(
@@ -210,70 +210,99 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
 
     if(encounter.status == SessionEncounterStatus.ongoing) {
       managementWidgets.add(
-        TurnManagementWidget(
-          turn: encounter.currentTurn!,
-          onTurnFinished: () async {
-            SessionMessageBusClient.instance?.publish(
-              SessionTickerEventMessage(
-                event: TickerEvent(
-                  type: TickerEventType.end,
-                  unit: TickerEventUnit.turn,
-                )
-              )
-            );
-
-            var allNpcsDead = encounter.npcs.every(
-              (EntityInstance npc) => npc.healthStatus.has(EntityHealthStatusFlag.dead)
-            );
-            if(allNpcsDead) {
-              endEncounter();
-              return;
-            }
-
-            var startNextTurn = await startNewTurn();
-
-            while(!startNextTurn) {
-              if(!context.mounted) return;
-              var continueEncounter = await showDialog<bool>(
-                context: context,
-                barrierDismissible: false,
-                builder: (BuildContext context) => SimpleDialog(
-                  title: const Text('Terminer la rencontre ?'),
-                  children: [
-                    SimpleDialogOption(
-                      onPressed: () {
-                        Navigator.of(context, rootNavigator: true).pop(false);
-                      },
-                      child: const Text(
-                          'Oui, terminer la rencontre'
-                      ),
-                    ),
-                    SimpleDialogOption(
-                      onPressed: () {
-                        Navigator.of(context, rootNavigator: true).pop(true);
-                      },
-                      child: const Text(
-                          'Non, continuer la rencontre'
-                      ),
-                    ),
-                  ],
+        Expanded(
+          child: TurnManagementWidget(
+            turnNumber: encounter.currentTurnNumber,
+            turn: encounter.currentTurn!,
+            onTurnFinished: () async {
+              SessionMessageBusClient.instance?.publish(
+                SessionTickerEventMessage(
+                  event: TickerEvent(
+                    type: TickerEventType.end,
+                    unit: TickerEventUnit.turn,
+                  )
                 )
               );
-              if(!context.mounted) return;
 
-              continueEncounter ??= true;
-              if(!continueEncounter) {
+              var allNpcsDead = encounter.npcs.every(
+                (EntityInstance npc) => npc.healthStatus.has(EntityHealthStatusFlag.dead)
+              );
+              if(allNpcsDead) {
                 endEncounter();
                 return;
               }
 
-              startNextTurn = await startNewTurn();
-            }
+              var startNextTurn = await startNewTurn();
 
-            setState(() {
-              // no-op but required to trigger a redraw
-            });
-          },
+              while(!startNextTurn) {
+                if(!context.mounted) return;
+                var continueEncounter = await showDialog<bool>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (BuildContext context) => SimpleDialog(
+                    title: const Text('Terminer la rencontre ?'),
+                    children: [
+                      SimpleDialogOption(
+                        onPressed: () {
+                          Navigator.of(context, rootNavigator: true).pop(false);
+                        },
+                        child: const Text(
+                            'Oui, terminer la rencontre'
+                        ),
+                      ),
+                      SimpleDialogOption(
+                        onPressed: () {
+                          Navigator.of(context, rootNavigator: true).pop(true);
+                        },
+                        child: const Text(
+                            'Non, continuer la rencontre'
+                        ),
+                      ),
+                    ],
+                  )
+                );
+                if(!context.mounted) return;
+
+                continueEncounter ??= true;
+                if(!continueEncounter) {
+                  endEncounter();
+                  return;
+                }
+
+                startNextTurn = await startNewTurn();
+              }
+
+              setState(() {
+                // no-op but required to trigger a redraw
+              });
+            },
+            deploymentWidget: MapDeploymentWidget(
+              map: widget.map,
+              pcs: encounter.characters,
+              npcs: encounter.npcs,
+              onNpcAdded: (EntityInstance entity) {
+                setState(() {
+                  encounter.npcs.add(entity);
+                  updateEncounterStatus();
+                });
+              },
+              onEntityDeployed: (String id) {
+                setState(() {
+                  deployed.add(id);
+                  updateEncounterStatus();
+                });
+              },
+              showDeployed: false,
+              onEntityRemoved: (String id) {
+                encounter.removePlayerCharacter(id);
+                encounter.removeNpc(id);
+                setState(() {
+                  deployed.remove(id);
+                  updateEncounterStatus();
+                });
+              },
+            ),
+          ),
         )
       );
     }
@@ -282,7 +311,6 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
         [
           SessionEncounterStatus.positioning,
           SessionEncounterStatus.ready,
-          SessionEncounterStatus.ongoing,
         ].contains(encounter.status)
     ) {
       managementWidgets.add(
@@ -340,24 +368,29 @@ class _EncounterManagementWidgetState extends State<EncounterManagementWidget> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8.0,
       children: [
-        Center(
-          child: Text(
-            'Rencontre: ${encounter.name}',
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyLarge!
-                .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Center(
+            child: Text(
+              'Rencontre: ${encounter.name}',
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge!
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
-        Text.rich(
-          TextSpan(
-            text: 'Étape : ',
-            children: [stage],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 0.0),
+          child: Text.rich(
+            TextSpan(
+              text: 'Étape : ',
+              children: [stage],
+            ),
+            textAlign: TextAlign.start,
+            style: theme.textTheme.bodyMedium!
+                .copyWith(color: Colors.white),
           ),
-          textAlign: TextAlign.start,
-          style: theme.textTheme.bodyMedium!
-              .copyWith(color: Colors.white),
         ),
         ...managementWidgets
       ],
