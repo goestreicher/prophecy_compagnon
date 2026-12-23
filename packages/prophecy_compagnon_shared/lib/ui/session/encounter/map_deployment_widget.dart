@@ -78,10 +78,13 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
     super.initState();
 
     updateDeployed();
+    widget.map.items.addListener(onMapItemsChanged);
   }
 
   @override
   void dispose() {
+    widget.map.items.removeListener(onMapItemsChanged);
+
     for(var i in additionalNpcs) {
       if(!deployedNpcs.contains(i.id)) {
         GameSession.instance!.entities.removeById(i.id);
@@ -96,19 +99,21 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
       if(widget.pcs.any((PlayerCharacter p) => p.id == entry.key)) {
         deployedPcs.add(entry.key);
       }
-      else if(widget.npcs.any((EntityBase e) => e.id == entry.key)) {
+      else if(
+          widget.npcs.any((EntityBase e) => e.id == entry.key)
+          || additionalNpcs.any((EntityBase e) => e.id == entry.key)
+      ) {
         deployedNpcs.add(entry.key);
       }
-      else if(
-          entry.value is SessionMapEntityItem
-          && (entry.value as SessionMapEntityItem).entity is EntityInstance
-          && !additionalNpcs.contains((entry.value as SessionMapEntityItem).entity)
-      ) {
-        additionalNpcs.add(
-          (entry.value as SessionMapEntityItem).entity as EntityInstance
-        );
-      }
     }
+  }
+
+  void onMapItemsChanged() {
+    deployedPcs.clear();
+    deployedNpcs.clear();
+    setState(() {
+      updateDeployed();
+    });
   }
 
   @override
