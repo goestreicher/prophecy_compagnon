@@ -75,7 +75,8 @@ class SessionEncounterEntitiesInitiativeWidget extends StatefulWidget {
 }
 
 class _SessionEncounterEntitiesInitiativeWidgetState extends State<SessionEncounterEntitiesInitiativeWidget> {
-  final List<EntityBase> pending = <EntityBase>[];
+  final List<EntityBase> entities = <EntityBase>[];
+  final Set<String> done = <String>{};
   final Map<String, int> unusedActions = <String, int>{};
   final List<SessionEncounterEntityAction> actions = <SessionEncounterEntityAction>[];
 
@@ -83,11 +84,11 @@ class _SessionEncounterEntitiesInitiativeWidgetState extends State<SessionEncoun
   void initState() {
     super.initState();
 
-    pending.addAll(
+    entities.addAll(
       widget.encounter.characters
         .where((EntityBase e) => e.canAct() && (widget.entityIds.isEmpty || widget.entityIds.contains(e.id)))
     );
-    pending.addAll(
+    entities.addAll(
       widget.encounter.npcs
         .where((EntityBase e) => e.canAct() && (widget.entityIds.isEmpty || widget.entityIds.contains(e.id)))
     );
@@ -101,58 +102,117 @@ class _SessionEncounterEntitiesInitiativeWidgetState extends State<SessionEncoun
   Widget build(BuildContext context) {
     var initiativeWidgets = <Widget>[];
 
-    for(var e in pending) {
-      var effectExtraDice = 0;
-
-      for(var effect in e.effects) {
-        if(!effect.active) continue;
-        if(effect.target != EntityEffectTarget.initiativeExtraDice) continue;
-        effectExtraDice += (effect as EntityEffectInitiativeExtraDice).count;
+    for(var e in entities) {
+      if(done.contains(e.id)) {
+        initiativeWidgets.add(
+          _TurnInitiativeSummaryWidget(
+            entity: e,
+            actions: actions
+              .where((SessionEncounterEntityAction a) => a.entity.id == e.id)
+              .toList()
+          )
+        );
       }
+      else {
+        var effectExtraDice = 0;
 
-      initiativeWidgets.add(
-        TurnInitiativeInputWidget(
-          // key is necessary so that widget won't be reused when an entity
-          // is removed from pending
-          key: ValueKey(e.id),
-          entity: e,
-          dice: e.initiative + (unusedActions[e.id] ?? 0) + effectExtraDice,
-          engagementRange: widget.encounter.engagements.smallestFor(e),
-          onDone: (TurnInitiative i) {
-            for(var a in i.dominantHand) {
-              actions.add(
-                SessionEncounterEntityAction(
-                  entity: e,
-                  initialRank: a.raw + (a.weaponModifier ?? 0) + e.damageMalus(),
-                )
-              );
-            }
+        for(var effect in e.effects) {
+          if(!effect.active) continue;
+          if(effect.target != EntityEffectTarget.initiativeExtraDice) continue;
+          effectExtraDice += (effect as EntityEffectInitiativeExtraDice).count;
+        }
 
-            if(i.weakHand != null) {
-              actions.add(
-                SessionEncounterEntityAction(
-                  entity: e,
-                  initialRank: i.weakHand!.raw + (i.weakHand!.weaponModifier ?? 0) + e.damageMalus(),
-                  weakHand: true,
-                )
-              );
-            }
+        initiativeWidgets.add(
+          TurnInitiativeInputWidget(
+            // key is necessary so that widget won't be reused when an entity
+            // is removed from pending
+            // key: ValueKey(e.id),
+            entity: e,
+            dice: e.initiative + (unusedActions[e.id] ?? 0) + effectExtraDice,
+            engagementRange: widget.encounter.engagements.smallestFor(e),
+            onDone: (TurnInitiative i) {
+              for(var a in i.dominantHand) {
+                actions.add(
+                  SessionEncounterEntityAction(
+                    entity: e,
+                    initialRank: a.raw + (a.weaponModifier ?? 0) + e.damageMalus(),
+                  )
+                );
+              }
 
-            setState(() {
-              pending.remove(e);
-            });
+              if(i.weakHand != null) {
+                actions.add(
+                  SessionEncounterEntityAction(
+                    entity: e,
+                    initialRank: i.weakHand!.raw + (i.weakHand!.weaponModifier ?? 0) + e.damageMalus(),
+                    weakHand: true,
+                  )
+                );
+              }
 
-            if(pending.isEmpty) {
-              widget.onDone(actions);
-            }
-          },
-        )
-      );
+              setState(() {
+                entities.remove(e);
+              });
+
+              if(entities.isEmpty) {
+                widget.onDone(actions);
+              }
+            },
+          )
+        );
+      }
     }
 
     return Column(
       spacing: 12.0,
       children: initiativeWidgets,
+    );
+  }
+}
+
+class _TurnInitiativeSummaryWidget extends StatelessWidget {
+  const _TurnInitiativeSummaryWidget({
+    required this.entity,
+    required this.actions,
+  });
+
+  final EntityBase entity;
+  final List<SessionEncounterEntityAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    var theme = Theme.of(context);
+    actions.sort((a, b) => b.rank - a.rank);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          spacing: 12.0,
+          children: [
+            Text(
+              entity.name,
+              style: theme.textTheme.bodyLarge!
+                .copyWith(fontWeight: FontWeight.bold),
+            ),
+            for(var action in actions)
+              Container(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+                  child: Text(
+                    action.rank.toString(),
+                    style: theme.textTheme.bodyLarge!
+                      .copyWith(color: theme.colorScheme.onTertiary),
+                  ),
+                )
+              )
+          ],
+        )
+      )
     );
   }
 }

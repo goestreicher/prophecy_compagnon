@@ -30,15 +30,24 @@ import 'package:prophecy_compagnon_shared/ui/dice_roll_input.dart';
 
 part 'turn_initiative_input_widget.g.dart';
 
+const _initiativeTableCellPadding = EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0);
+
 @JsonSerializable(fieldRename: FieldRename.snake, explicitToJson: true)
 class ActionInitiative {
   const ActionInitiative({
     required this.raw,
     this.weaponModifier,
+    this.damageMalus = 0,
   });
 
   final int raw;
   final int? weaponModifier;
+  final int damageMalus;
+
+  int get value =>
+      raw
+      + (weaponModifier ?? 0)
+      + damageMalus;
 
   factory ActionInitiative.fromJson(Map<String, dynamic> json) =>
       _$ActionInitiativeFromJson(json);
@@ -182,6 +191,121 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
     validationErrors = errors;
   }
 
+  ActionInitiative? actionInitiativeBuilder({
+    int? raw,
+    int? weaponModifier,
+  }) {
+    if(raw == null) {
+      return null;
+    }
+
+    return ActionInitiative(
+      raw: raw,
+      weaponModifier: weaponModifier,
+      damageMalus: widget.entity.damageMalus(),
+    );
+  }
+
+  ActionInitiative? buildActionInitiative({ int? index, bool weakHand = false }) {
+    if(weakHand) {
+      return actionInitiativeBuilder(
+        raw: weakHandDieResult,
+        weaponModifier: weakHandWeaponModifier,
+      );
+    }
+    else if(index != null) {
+      return actionInitiativeBuilder(
+        raw: dominantHandDieResults[index],
+        weaponModifier: index == dominantHandModifierIndex
+          ? dominantHandWeaponModifier
+          : null,
+      );
+    }
+    else {
+      return null;
+    }
+  }
+
+  List<Widget> createWeaponModifierRowWidgets() {
+    var ret = <Widget>[];
+    var theme = Theme.of(context);
+
+    for(var i = 0; i < widget.dice; ++i) {
+      if(dominantHandWeaponModifier == 0) {
+        ret.add(
+          SizedBox.shrink()
+        );
+      }
+      else {
+        var modifierSet = i == dominantHandModifierIndex;
+
+        ret.add(
+          Center(
+            child: Tooltip(
+              message: dominantHandWeaponModifierDescription,
+              child: TextButton(
+                onPressed: () {
+                  setState(() {
+                    dominantHandModifierIndex = i;
+                    updateCanValidate();
+                  });
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: modifierSet
+                    ? theme.colorScheme.onPrimary
+                    : theme.disabledColor,
+                  backgroundColor: modifierSet
+                    ? theme.colorScheme.primary
+                    : null,
+                  textStyle: theme.textTheme.bodySmall,
+                  padding: const EdgeInsets.all(8.0),
+                  minimumSize: Size.zero,
+                ),
+                child: Text(
+                  '${dominantHandWeaponModifier > 0 ? "+" : ""}'
+                  '${dominantHandWeaponModifier.toString()}',
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    if(showWeakHand) {
+      if(weakHandWeaponModifier == 0) {
+        ret.add(
+          SizedBox.shrink()
+        );
+      }
+      else {
+        ret.add(
+          Center(
+            child: Tooltip(
+              message: weakHandWeaponModifierDescription,
+              child: TextButton(
+                onPressed: null,
+                style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.onPrimary,
+                  backgroundColor: theme.colorScheme.primary,
+                  textStyle: theme.textTheme.bodySmall,
+                  padding: const EdgeInsets.all(8.0),
+                  minimumSize: Size.zero,
+                ),
+                child: Text(
+                  '${weakHandWeaponModifier > 0 ? "+" : ""}'
+                  '${weakHandWeaponModifier.toString()}',
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    return ret;
+  }
+
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
@@ -245,21 +369,11 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
                         for(var i = 0; i < widget.dice; ++i) {
                           if(!dominantHandKeptDice[i]) continue;
 
-                          dhInit.add(
-                            ActionInitiative(
-                              raw: dominantHandDieResults[i]!,
-                              weaponModifier: i == dominantHandModifierIndex
-                                ? dominantHandWeaponModifier
-                                : null,
-                            )
-                          );
+                          dhInit.add(buildActionInitiative(index: i)!);
                         }
 
                         if(showWeakHand) {
-                          whInit = ActionInitiative(
-                            raw: weakHandDieResult!,
-                            weaponModifier: weakHandWeaponModifier,
-                          );
+                          whInit = buildActionInitiative(weakHand: true);
                         }
 
                         widget.onDone(
@@ -274,136 +388,133 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
                 ),
               ],
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8.0,
-              children: [
-                Row(
-                  spacing: 12.0,
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.black54),
+                borderRadius: BorderRadius.circular(4.0),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Table(
+                  defaultColumnWidth: IntrinsicColumnWidth(),
+                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    TableRow(
                       children: [
-                        Text(
-                          EquipableItemSlot.dominantHand.title,
-                          style: theme.textTheme.bodySmall!
-                            .copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        Text(
-                          dominantHandWeaponModifierDescription,
-                          style: theme.textTheme.bodySmall,
-                        ),
+                        SizedBox.shrink(),
+                        for(var i = 0; i < widget.dice; ++i)
+                          Center(
+                            child: Padding(
+                              padding: _initiativeTableCellPadding,
+                              child: Text(
+                                'Dé ${i+1}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ),
+                        if(showWeakHand)
+                          Center(
+                            child: Padding(
+                              padding: _initiativeTableCellPadding,
+                              child: Text(
+                                'Main faible',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black54),
-                        borderRadius: BorderRadius.circular(4.0),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          children: [
-                            for(var i = 0; i < widget.dice; ++i)
-                              Column(
-                                children: [
-                                  Text(
-                                    'Dé ${i+1}',
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                  _ActionInitiativeInputWidget(
-                                    value: dominantHandDieResults[i],
-                                    onValueSelected: (int v) {
-                                      setState(() {
-                                        dominantHandDieResults[i] = v;
-                                        updateCanValidate();
-                                      });
-                                    },
-                                    modifier: dominantHandWeaponModifier,
-                                    modifierSet: i == dominantHandModifierIndex,
-                                    onModifierSelected: () {
-                                      setState(() {
-                                        dominantHandModifierIndex = i;
-                                        updateCanValidate();
-                                      });
-                                    },
-                                  ),
-                                  SizedBox(height: 8.0),
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(4.0),
-                                    child: Material(
-                                      color: dominantHandKeptDice[i] ? theme.colorScheme.tertiary : theme.disabledColor,
-                                      child: InkWell(
-                                        onTap: widget.dice == widget.entity.initiative ? null : () {
-                                          setState(() {
-                                            dominantHandKeptDice[i] = !dominantHandKeptDice[i];
-                                            updateCanValidate();
-                                          });
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-                                          child: Text(
-                                            dominantHandDieResults[i] == null
-                                              ? '?'
-                                              : (dominantHandDieResults[i]! + (dominantHandModifierIndex == i ? dominantHandWeaponModifier : 0) + widget.entity.damageMalus()).toString(),
-                                            style: theme.textTheme.bodyLarge!
-                                              .copyWith(color: theme.colorScheme.onTertiary),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                    TableRow(
+                      children: [
+                        Text(
+                          'Jet',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        for(var i = 0; i < widget.dice; ++i)
+                          Center(
+                            child: Padding(
+                              padding: _initiativeTableCellPadding,
+                              child: DiceRollInputWidget(
+                                initialValue: dominantHandDieResults[i],
+                                onValueSelected: (int v) {
+                                  setState(() {
+                                    dominantHandDieResults[i] = v;
+                                    updateCanValidate();
+                                  });
+                                },
                               ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if(showWeakHand)
-                  Row(
-                    spacing: 12.0,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            EquipableItemSlot.weakHand.title,
-                            style: theme.textTheme.bodySmall!
-                                .copyWith(fontWeight: FontWeight.bold),
+                            ),
                           ),
-                          Text(
-                            weakHandWeaponModifierDescription,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.black54),
-                          borderRadius: BorderRadius.circular(4.0),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Column(
-                            children: [
-                              _ActionInitiativeInputWidget(
-                                value: weakHandDieResult,
+                        if(showWeakHand)
+                          Center(
+                            child: Padding(
+                              padding: _initiativeTableCellPadding,
+                              child: DiceRollInputWidget(
+                                initialValue: weakHandDieResult,
                                 onValueSelected: (int v) {
                                   setState(() {
                                     weakHandDieResult = v;
                                     updateCanValidate();
                                   });
                                 },
-                                modifier: weakHandWeaponModifier,
-                                modifierSet: true,
-                                onModifierSelected: () {
-                                  // no-op
-                                },
                               ),
-                              SizedBox(height: 8.0),
-                              Container(
+                            ),
+                          ),
+                      ],
+                    ),
+                    if(dominantHandWeaponModifier != 0 || weakHandWeaponModifier != 0)
+                      TableRow(
+                        children: [
+                          Text(
+                            'Mod. arme',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                          ...createWeaponModifierRowWidgets(),
+                        ]
+                      ),
+                    TableRow(
+                      children: [
+                        Text(
+                          'Total',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        for(var i = 0; i < widget.dice; ++i)
+                          Center(
+                            child: Padding(
+                              padding: _initiativeTableCellPadding,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(4.0),
+                                child: Material(
+                                  color: dominantHandKeptDice[i] ? theme.colorScheme.tertiary : theme.disabledColor,
+                                  child: InkWell(
+                                    onTap: widget.dice == widget.entity.initiative ? null : () {
+                                      setState(() {
+                                        dominantHandKeptDice[i] = !dominantHandKeptDice[i];
+                                        updateCanValidate();
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+                                      child: Center(
+                                        child: Text(
+                                          dominantHandDieResults[i] == null
+                                            ? '?'
+                                            : buildActionInitiative(index: i)!.value.toString(),
+                                          style: theme.textTheme.bodyLarge!
+                                            .copyWith(color: theme.colorScheme.onTertiary),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if(showWeakHand)
+                          Center(
+                            child: Padding(
+                              padding: _initiativeTableCellPadding,
+                              child: Container(
                                 decoration: BoxDecoration(
                                   color: theme.colorScheme.tertiaryFixed,
                                   borderRadius: BorderRadius.circular(4.0),
@@ -412,68 +523,24 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
                                   padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
                                   child: Text(
                                     weakHandDieResult == null
-                                        ? '?'
-                                        : (weakHandDieResult! + weakHandWeaponModifier + widget.entity.damageMalus()).toString(),
+                                      ? '?'
+                                      : buildActionInitiative(weakHand: true)!.value.toString(),
                                     style: theme.textTheme.bodyLarge!
-                                        .copyWith(color: theme.colorScheme.onTertiaryFixed),
+                                      .copyWith(color: theme.colorScheme.onTertiaryFixed),
                                   ),
                                 ),
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
+                      ]
+                    ),
+                  ],
+                )
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ActionInitiativeInputWidget extends StatelessWidget {
-  const _ActionInitiativeInputWidget({
-    this.value,
-    required this.onValueSelected,
-    this.modifier = 0,
-    this.modifierSet = false,
-    required this.onModifierSelected,
-  });
-
-  final int? value;
-  final void Function(int) onValueSelected;
-  final int modifier;
-  final bool modifierSet;
-  final void Function() onModifierSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    var theme = Theme.of(context);
-
-    return Column(
-      children: [
-        DiceRollInputWidget(
-          initialValue: value,
-          onValueSelected: onValueSelected,
-        ),
-        if(modifier != 0)
-          TextButton(
-            onPressed: onModifierSelected,
-            style: TextButton.styleFrom(
-              foregroundColor: modifierSet ? theme.colorScheme.onPrimary : theme.disabledColor,
-              backgroundColor: modifierSet ? theme.colorScheme.primary : null,
-              textStyle: theme.textTheme.bodySmall,
-              padding: const EdgeInsets.all(8.0),
-              minimumSize: Size.zero,
-            ),
-            child: Text(
-              '${modifier > 0 ? "+" : ""}${modifier.toString()}',
-            ),
-          ),
-      ],
     );
   }
 }
