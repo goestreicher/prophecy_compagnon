@@ -24,6 +24,7 @@ import 'package:prophecy_compagnon_shared/classes/generic_image.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_visibility.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/info.dart';
 import 'package:prophecy_compagnon_shared/ui/session/map/item_context_menu_action.dart';
@@ -34,6 +35,7 @@ import 'package:prophecy_compagnon_shared/ui/single_dropdown_input_dialog.dart';
 class SessionMapItemEntityWidget extends SessionMapItemWidget {
   const SessionMapItemEntityWidget({
     super.key,
+    required super.mapId,
     required super.ppm,
     required this.item,
   });
@@ -65,87 +67,118 @@ class SessionMapItemEntityWidget extends SessionMapItemWidget {
   }
 
   @override
-  List<MapItemContextMenuAction> contextActions() => [
-    MapItemContextMenuAction(
-      label: 'Informations',
-      onSelected: (BuildContext context) async {
-        showDialog(
-          context: context,
-          builder: (BuildContext context) => Dialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4.0),
-            ),
-            insetPadding: EdgeInsets.zero,
-            backgroundColor: Colors.transparent,
-            child: SizedBox(
-              width: 650,
-              child: SessionCharacterInfoWidget(
-                character: item.entity,
+  List<MapItemContextMenuAction> contextActions() {
+    var ret = <MapItemContextMenuAction>[];
+
+    var messageBus = SessionMessageBusClient.instance;
+    if(messageBus == null) return ret;
+
+    ret.add(
+      MapItemContextMenuAction(
+        label: 'Informations',
+        onSelected: (BuildContext context) async {
+          showDialog(
+            context: context,
+            builder: (BuildContext context) => Dialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4.0),
+              ),
+              insetPadding: EdgeInsets.zero,
+              backgroundColor: Colors.transparent,
+              child: SizedBox(
+                width: 650,
+                child: SessionCharacterInfoWidget(character: item.entity),
               ),
             ),
-          )
-        );
-      }
-    ),
-    MapItemContextMenuAction(
-      label: 'Infliger des dommages',
-      onSelected: (BuildContext context) async {
-        var amount = await showDialog<int>(
-          context: context,
-          builder: (BuildContext context) => SingleDigitInputDialog(
-            title: 'Montant des dommages',
-            label: 'Dmg.',
-            initialValue: 1,
-            minValue: 1,
-          )
-        );
-        if(amount == null) return;
+          );
+        },
+      )
+    );
 
-        SessionMessageBusClient.instance?.publish(
-          SessionEntityAddEffectMessage(
-            broadcastIncludesSelf: true,
-            entityId: item.entity.id,
-            effect: EntityEffectDamage(
-              name: "Dégâts rapides",
-              trigger: EntityEffectTrigger.once,
-              amount: amount,
-            )
-          )
-        );
-      }
-    ),
-    MapItemContextMenuAction(
-      label: 'Infliger une blessure',
-      onSelected: (BuildContext context) async {
-        var injury = await showDialog<Injury>(
-          context: context,
-          builder: (BuildContext context) => SingleDropdownInputDialog(
-            title: 'Type de blessure',
-            label: 'Blessure',
-            entries: item.entity.injuries.manager.levels()
-              .map(
-                (InjuryLevel l) => SingleDropdownInputDialogEntry(
-                  label: l.type.title,
-                  data: l.type,
-                )
+    if(messageBus.isMaster) {
+      var visible = item.visibleTo == null;
+
+      ret.add(
+        MapItemContextMenuAction(
+          label: visible ? 'Masquer' : 'Révéler',
+          onSelected: (BuildContext context) async {
+            messageBus.publish(
+              SessionEntityMapSetVisibility(
+                broadcastIncludesSelf: true,
+                entityId: item.entity.id,
+                mapId: mapId,
+                visibility: !visible,
               )
-              .toList()
-          )
-        );
-        if(injury == null) return;
+            );
+          },
+        )
+      );
+    }
 
-        SessionMessageBusClient.instance?.publish(
-          SessionEntityAddEffectMessage(
-            broadcastIncludesSelf: true,
-            entityId: item.entity.id,
-            effect: EntityEffectInjury(
-              name: "Blessure ${injury.title}",
-              trigger: EntityEffectTrigger.once,
-              injury: injury,
-            )
-          )
-        );
-      }
-    ),
-  ];
+    ret.addAll([
+      MapItemContextMenuAction(
+        label: 'Infliger des dommages',
+        onSelected: (BuildContext context) async {
+          var amount = await showDialog<int>(
+            context: context,
+            builder: (BuildContext context) => SingleDigitInputDialog(
+              title: 'Montant des dommages',
+              label: 'Dmg.',
+              initialValue: 1,
+              minValue: 1,
+            ),
+          );
+          if (amount == null) return;
+
+          SessionMessageBusClient.instance?.publish(
+            SessionEntityAddEffectMessage(
+              broadcastIncludesSelf: true,
+              entityId: item.entity.id,
+              effect: EntityEffectDamage(
+                name: "Dégâts rapides",
+                trigger: EntityEffectTrigger.once,
+                amount: amount,
+              ),
+            ),
+          );
+        },
+      ),
+      MapItemContextMenuAction(
+        label: 'Infliger une blessure',
+        onSelected: (BuildContext context) async {
+          var injury = await showDialog<Injury>(
+            context: context,
+            builder: (BuildContext context) => SingleDropdownInputDialog(
+              title: 'Type de blessure',
+              label: 'Blessure',
+              entries: item.entity.injuries.manager
+                  .levels()
+                  .map(
+                    (InjuryLevel l) => SingleDropdownInputDialogEntry(
+                      label: l.type.title,
+                      data: l.type,
+                    ),
+                  )
+                  .toList(),
+            ),
+          );
+          if (injury == null) return;
+
+          SessionMessageBusClient.instance?.publish(
+            SessionEntityAddEffectMessage(
+              broadcastIncludesSelf: true,
+              entityId: item.entity.id,
+              effect: EntityEffectInjury(
+                name: "Blessure ${injury.title}",
+                trigger: EntityEffectTrigger.once,
+                injury: injury,
+              ),
+            ),
+          );
+        },
+      ),
+    ]);
+
+    return ret;
+  }
 }

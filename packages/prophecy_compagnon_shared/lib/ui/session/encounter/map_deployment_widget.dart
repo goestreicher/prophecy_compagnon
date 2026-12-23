@@ -31,6 +31,7 @@ import 'package:prophecy_compagnon_shared/classes/session/messages/session_messa
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_created.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/set_state/entity_instance_deleted.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_remove.dart';
+import 'package:prophecy_compagnon_shared/ui/colors.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
 import 'package:prophecy_compagnon_shared/ui/session/encounter/map_add_npc_dialog.dart';
@@ -350,7 +351,8 @@ class _MapEntityDeploymentWidgetState extends State<_MapEntityDeploymentWidget> 
               ),
               Expanded(
                 child: const Text(
-                  'PNJs visibles par les joueurs'
+                  'PNJs visibles par les joueurs',
+                  style: TextStyle(color: sessionBoardItemMapRightSideForegroundColor)
                 ),
               ),
             ]
@@ -359,10 +361,17 @@ class _MapEntityDeploymentWidgetState extends State<_MapEntityDeploymentWidget> 
           itemCount: widget.entities.length,
           shrinkWrap: true,
           itemBuilder: (BuildContext context, int index) {
+            Set<String>? visibleTo;
+            String? myClientUuid = SessionMessageBusClient.instance?.uuid;
+            if(!deployedEntityVisible && myClientUuid != null) {
+              visibleTo = { myClientUuid };
+            }
+
             return Padding(
               padding: const EdgeInsets.all(8.0),
               child: Draggable<SessionMapItem>(
                 data: SessionMapEntityItem(
+                  visibleTo: visibleTo,
                   entity: widget.entities[index],
                 ),
                 dragAnchorStrategy: (_, _, _) {

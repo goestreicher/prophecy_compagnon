@@ -199,6 +199,12 @@ class SessionBoardItemMapItems with IterableMixin<MapEntry<String, SessionMapIte
 
   Iterable<SessionMapItem> get values => _items.values;
 
+  Iterable<SessionMapItem> visibleTo(String? clientUuid) =>
+      _items.values.where(
+        (SessionMapItem i) =>
+          clientUuid == null || i.isVisibleTo(clientUuid)
+      );
+
   SessionMapItem? remove(String k) {
     var ret = _items.remove(k);
     notifyListeners();

@@ -27,6 +27,7 @@ class SessionMapEntityItem extends SessionMapItem {
   SessionMapEntityItem({
     super.x,
     super.y,
+    super.visibleTo,
     required this.entity,
   });
 
@@ -69,6 +70,9 @@ class SessionMapEntityItem extends SessionMapItem {
     return SessionMapEntityItem(
       x: json['x'] as double?,
       y: json['y'] as double?,
+      visibleTo: json['visible_to'] != null && json['visible_to']! is List
+        ? Set.from(json['visible_to'] as List)
+        : null,
       entity: session.entity((json['entity_id'] as String))!,
     );
   }
@@ -78,6 +82,7 @@ class SessionMapEntityItem extends SessionMapItem {
     return {
       'x': x,
       'y': y,
+      'visible_to': visibleTo?.toList(),
       'entity_id': entity.id,
     };
   }

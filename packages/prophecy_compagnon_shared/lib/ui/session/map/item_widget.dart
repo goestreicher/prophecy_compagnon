@@ -25,11 +25,13 @@ abstract class SessionMapItemWidget extends StatelessWidget {
   factory SessionMapItemWidget.build({
     Key? key,
     required SessionMapItem item,
+    required String mapId,
     required double ppm,
   }) {
     if(item is SessionMapEntityItem) {
       return SessionMapItemEntityWidget(
         key: key,
+        mapId: mapId,
         ppm: ppm,
         item: item,
       );
@@ -41,9 +43,11 @@ abstract class SessionMapItemWidget extends StatelessWidget {
 
   const SessionMapItemWidget({
     super.key,
+    required this.mapId,
     required this.ppm,
   });
 
+  final String mapId;
   final double ppm;
 
   List<MapItemContextMenuAction> contextActions() =>

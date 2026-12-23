@@ -22,12 +22,14 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/session/board/item_map.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
+import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/movement_path.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/session_message.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_deploy.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_remove.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_status.dart';
+import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_visibility.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/status/entity_position_status.dart';
 import 'package:prophecy_compagnon_shared/ui/generic_image_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/board/highlight_shape.dart';
@@ -173,8 +175,15 @@ class _MapViewWidgetState extends State<MapViewWidget> {
                         ListenableBuilder(
                           listenable: item,
                           builder: (BuildContext context, Widget? child) {
+                            var myClientUuid = SessionMessageBusClient.instance?.uuid;
+
+                            if(myClientUuid != null && !item.isVisibleTo(myClientUuid)) {
+                              return SizedBox.shrink();
+                            }
+
                             Widget itemWidget = SessionMapItemWidget.build(
                               item: item,
+                              mapId: widget.map.background.uuid,
                               ppm: widget.map.background.pixelsPerMeter
                             );
 
@@ -226,6 +235,35 @@ class _MapViewWidgetState extends State<MapViewWidget> {
     else if(m is SessionEntityMapRemoveMessage) {
       if(widget.map.items.containsKey(m.entityId)) {
         widget.map.removeItem(widget.map.items[m.entityId]!);
+      }
+    }
+    else if(m is SessionEntityMapSetVisibility) {
+      var item = widget.map.items[m.entityId];
+      if(item == null) return;
+
+      if(m.visibility) {
+        if(m.clientUuid != null) {
+          item.setVisibleTo(m.clientUuid!);
+        }
+        else {
+          // Reveal the item to all
+          item.setVisibleToAll();
+        }
+      }
+      else {
+        if(m.clientUuid != null) {
+          // Hide from this client only
+          item.setHiddenFrom(m.clientUuid!);
+        }
+        else {
+          // Hide from all but master
+          if(GameSession.instance?.master != null) {
+            item.setHiddenFromAll(GameSession.instance!.master!);
+          }
+          else {
+            item.setHiddenFromAll(SessionMessageBusClient.instance!.uuid);
+          }
+        }
       }
     }
   }

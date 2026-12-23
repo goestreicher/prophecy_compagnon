@@ -26,13 +26,45 @@ abstract class SessionMapItem extends ChangeNotifier {
   SessionMapItem({
     double? x,
     double? y,
+    Set<String>? visibleTo,
   })
-    : _x = x ?? 0.0, _y = y ?? 0.0;
+    : _x = x ?? 0.0, _y = y ?? 0.0, _visibleTo = visibleTo;
 
   String get id;
   String? get label;
   Size get size;
   Future<GenericImage?> get image;
+
+  Set<String>? get visibleTo => _visibleTo;
+  Set<String>? _visibleTo;
+
+  bool isVisibleTo(String clientUuid) =>
+      (visibleTo?.contains(clientUuid) ?? true);
+
+  void setVisibleTo(String clientUuid) {
+    _visibleTo ??= <String>{};
+    if(_visibleTo!.add(clientUuid)) {
+      notifyListeners();
+    }
+  }
+  
+  void setHiddenFrom(String clientUuid) {
+    if(_visibleTo == null) return;
+    if(_visibleTo!.remove(clientUuid)) {
+      notifyListeners();
+    }
+  }
+
+  void setVisibleToAll() {
+    if(_visibleTo == null) return;
+    _visibleTo = null;
+    notifyListeners();
+  }
+
+  void setHiddenFromAll(String masterUuid) {
+    _visibleTo = { masterUuid };
+    notifyListeners();
+  }
 
   double get x => _x;
   set x(double v) {

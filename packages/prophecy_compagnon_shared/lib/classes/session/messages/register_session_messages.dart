@@ -26,6 +26,7 @@ import "package:prophecy_compagnon_shared/classes/session/messages/set_state/tic
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_effect.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_deploy.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_remove.dart";
+import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_map_visibility.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_position_status.dart";
 import "package:prophecy_compagnon_shared/classes/session/messages/status/entity_property_status.dart";
 
@@ -233,6 +234,11 @@ void registerSessionMessages() {
   SessionMessage.registerSessionMessageJsonFactory(
     "SessionEntityMapRemoveMessage",
     (Map<String, dynamic> json) => SessionEntityMapRemoveMessage.fromJson(json),
+  );
+
+  SessionMessage.registerSessionMessageJsonFactory(
+    "SessionEntityMapSetVisibility",
+    (Map<String, dynamic> json) => SessionEntityMapSetVisibility.fromJson(json),
   );
 
   SessionMessage.registerSessionMessageJsonFactory(
