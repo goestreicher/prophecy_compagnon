@@ -23,6 +23,7 @@ import 'package:prophecy_compagnon_shared/classes/player_character.dart';
 import 'package:prophecy_compagnon_shared/classes/session/board/item_map.dart';
 import 'package:prophecy_compagnon_shared/classes/session/clients/session_message_bus_client.dart';
 import 'package:prophecy_compagnon_shared/classes/session/encounter.dart';
+import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item.dart';
 import 'package:prophecy_compagnon_shared/classes/session/map/item_entity.dart';
 import 'package:prophecy_compagnon_shared/classes/session/messages/action/start_pc_review.dart';
@@ -77,6 +78,17 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
     super.initState();
 
     updateDeployed();
+  }
+
+  @override
+  void dispose() {
+    for(var i in additionalNpcs) {
+      if(!deployedNpcs.contains(i.id)) {
+        GameSession.instance!.entities.removeById(i.id);
+      }
+    }
+
+    super.dispose();
   }
 
   void updateDeployed() {

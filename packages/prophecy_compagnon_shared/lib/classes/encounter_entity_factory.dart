@@ -20,7 +20,7 @@ import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
 mixin EncounterEntityModel {
   String displayName();
   bool isUnique();
-  Future<List<EntityInstance>> instantiate({ int count = 1 });
+  Future<List<EntityInstance>> instantiate({ int count = 1, int first = 0 });
 }
 
 class EncounterEntityFactory {

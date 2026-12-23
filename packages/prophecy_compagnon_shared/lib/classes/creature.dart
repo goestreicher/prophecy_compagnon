@@ -688,12 +688,12 @@ class Creature extends EntityBase with EncounterEntityModel, MagicUser {
   bool isUnique() => unique;
 
   @override
-  Future<List<EntityInstance>> instantiate({ int count = 1 }) async {
+  Future<List<EntityInstance>> instantiate({ int count = 1, int first = 0 }) async {
     var ret = <EntityInstance>[];
 
     var modelSpecification = 'creature:$id';
 
-    for(var idx = 0; idx < count; ++idx) {
+    for(var idx = first; idx < count+first; ++idx) {
       var instance = await EntityInstance.prepareInstantiation(
         entity: this,
         name: '$name #${idx+1}',

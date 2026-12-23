@@ -18,7 +18,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/creature.dart';
 import 'package:prophecy_compagnon_shared/classes/encounter_entity_factory.dart';
+import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
+import 'package:prophecy_compagnon_shared/classes/entity_instance.dart';
 import 'package:prophecy_compagnon_shared/classes/non_player_character.dart';
+import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/ui/error_feedback.dart';
 import 'package:prophecy_compagnon_shared/ui/num_input_widget.dart';
 
@@ -212,8 +215,11 @@ class _MapAddNpcSelectionDialogState extends State<MapAddNpcSelectionDialog> {
               return;
             }
 
+            var existing = GameSession.instance!.entities
+              .where((EntityInstance i) => i.model?.id == (model as EntityBase).id);
+
             Navigator.of(context, rootNavigator: true).pop(
-              await model.instantiate(count: count)
+              await model.instantiate(count: count, first: existing.length)
             );
           },
           style: ElevatedButton.styleFrom(
