@@ -94,6 +94,8 @@ class TurnInitiativeInputWidget extends StatefulWidget {
 }
 
 class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
+  WeaponRange? selectedEngagementRange;
+
   late int dominantHandWeaponModifier;
   late String dominantHandWeaponModifierDescription;
   late List<int?> dominantHandDieResults;
@@ -112,34 +114,48 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
   void initState() {
     super.initState();
 
+    selectedEngagementRange = widget.engagementRange;
+    updateForEngagementRange();
+
+    dominantHandDieResults = List.generate(widget.dice, (_) => null);
+
+    dominantHandKeptDice = List.generate(
+        widget.dice, (_) => widget.dice > widget.entity.initiative ? false : true
+    );
+
+    updateCanValidate();
+  }
+
+  void updateForEngagementRange() {
     int? dhModifier;
     String? dhModifierDescription;
     int? whModifier;
     String? whModifierDescription;
 
-    if(widget.engagementRange != null) {
+    if(selectedEngagementRange != null) {
       for(var dp in widget.entity.damageProviderForHand(EquipableItemSlot.dominantHand)) {
-        if(dp is InitiativeProvider) {
-          var mod = (dp as InitiativeProvider).initiativeForRange(widget.engagementRange!);
-          if(dhModifier == null || mod < dhModifier) {
+        if(dp is Weapon) {
+          var mod = dp.initiativeForRange(selectedEngagementRange!);
+          if(dhModifier == null || mod > dhModifier) {
             dhModifier = mod;
-            dhModifierDescription = (dp as EquipableItem).name;
+            dhModifierDescription = dp.name;
           }
         }
       }
 
       bool weakHandFree = true;
-      var dps = widget.entity.damageProviderForHand(EquipableItemSlot.weakHand);
+      var dps = widget.entity.equipedForSlot(EquipableItemSlot.weakHand);
       for(var dp in dps) {
-        if(dp is Weapon && (dp.model as WeaponModel).handiness == 2) {
+        if(dp is! Weapon) continue;
+
+        if((dp.model as WeaponModel).handiness == 2) {
           weakHandFree = false;
         }
-        if(dp is InitiativeProvider) {
-          var mod = (dp as InitiativeProvider).initiativeForRange(widget.engagementRange!);
-          if(whModifier == null || mod < whModifier) {
-            whModifier = mod;
-            whModifierDescription = (dp as EquipableItem).name;
-          }
+
+        var mod = (dp as InitiativeProvider).initiativeForRange(selectedEngagementRange!);
+        if(whModifier == null || mod < whModifier) {
+          whModifier = mod;
+          whModifierDescription = (dp as EquipableItem).name;
         }
       }
       showWeakHand = weakHandFree && whModifier != null;
@@ -151,14 +167,6 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
 
     weakHandWeaponModifier = whModifier ?? 0;
     weakHandWeaponModifierDescription = whModifierDescription ?? "Pas de modificateur d'arme";
-
-    dominantHandDieResults = List.generate(widget.dice, (_) => null);
-
-    dominantHandKeptDice = List.generate(
-        widget.dice, (_) => widget.dice > widget.entity.initiative ? false : true
-    );
-
-    updateCanValidate();
   }
 
   void updateCanValidate() {
@@ -310,6 +318,15 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
 
+    var engagementRangeEntries = <DropdownMenuEntry<WeaponRange?>>[
+      DropdownMenuEntry(value: null, label: 'Pas engagé')
+    ];
+    for(var r in WeaponRange.values) {
+      engagementRangeEntries.add(
+        DropdownMenuEntry(value: r, label: r.title)
+      );
+    }
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -324,11 +341,25 @@ class _TurnInitiativeInputWidgetState extends State<TurnInitiativeInputWidget> {
                   style: theme.textTheme.bodyLarge!
                     .copyWith(fontWeight: FontWeight.bold),
                 ),
-                Text(
-                  widget.engagementRange == null
-                      ? 'Pas engagé en combat'
-                      : 'Engagé en combat : ${widget.engagementRange!.title}',
-                  style: theme.textTheme.bodySmall,
+                DropdownMenu<WeaponRange?>(
+                  label: Text(
+                    'Distance de combat',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  textStyle: theme.textTheme.bodySmall,
+                  inputDecorationTheme: const InputDecorationTheme(
+                    border: OutlineInputBorder(),
+                    isCollapsed: true,
+                    constraints: BoxConstraints(maxHeight: 36.0),
+                    contentPadding: EdgeInsets.all(12.0),
+                  ),
+                  dropdownMenuEntries: engagementRangeEntries,
+                  onSelected: (WeaponRange? r) {
+                    setState(() {
+                      selectedEngagementRange = r;
+                      updateForEngagementRange();
+                    });
+                  },
                 ),
                 Text(
                   'Initiative : ${widget.entity.initiative}',

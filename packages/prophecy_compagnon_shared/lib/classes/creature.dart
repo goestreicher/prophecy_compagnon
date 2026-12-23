@@ -748,7 +748,7 @@ class Creature extends EntityBase with EncounterEntityModel, MagicUser {
         }
 
         var wm = WeaponModel(
-            name: 'creature:$id:specialized:weapon:${weapon.id}',
+            name: weapon.name,
             uuid: 'creature:$id:specialized:weapon:${weapon.id}',
             source: ObjectSource.local,
             skill: spSkill,
