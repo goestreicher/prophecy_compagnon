@@ -94,6 +94,14 @@ class _MapDeploymentWidgetState extends State<MapDeploymentWidget> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(covariant MapDeploymentWidget oldWidget) {
+    // Remove from the additional NPCs entities re-declared in the new widget
+    additionalNpcs.removeWhere((EntityBase e) => widget.npcs.contains(e));
+
+    super.didUpdateWidget(oldWidget);
+  }
+
   void updateDeployed() {
     for(var entry in widget.map.items) {
       if(widget.pcs.any((PlayerCharacter p) => p.id == entry.key)) {
