@@ -46,6 +46,8 @@ class EntityDiceThrowSimpleWidget extends StatefulWidget {
     this.canChangeDifficulty = false,
     this.difficultyHints,
     this.contextModifierHints,
+    this.previousThrows,
+    this.previousThrowsPerNrHints,
     this.canUseProficiency = true,
     this.canUseTendencies = true,
     this.canUseLuck = true,
@@ -59,6 +61,8 @@ class EntityDiceThrowSimpleWidget extends StatefulWidget {
   final bool canChangeDifficulty;
   final Map<String, int>? difficultyHints;
   final List<String>? contextModifierHints;
+  final List<DiceThrowHistoryEntry>? previousThrows;
+  final Map<String, int>? previousThrowsPerNrHints;
   final bool canUseProficiency;
   final bool canUseTendencies;
   final bool canUseLuck;
@@ -84,6 +88,8 @@ class _EntityDiceThrowSimpleWidgetState extends State<EntityDiceThrowSimpleWidge
   Map<String, DiceThrowModifier> overrideEntityModifiers = <String, DiceThrowModifier>{};
   Set<String> appliedEntityModifiers = <String>{};
   int contextModifier = 0;
+  DiceThrowHistoryEntry? selectedPreviousThrow;
+  DiceThrowModifier? previousThrowModifier;
   EntityBase? selectedPeer;
   Set<String> appliedPeerModifiers = <String>{};
 
@@ -139,6 +145,10 @@ class _EntityDiceThrowSimpleWidgetState extends State<EntityDiceThrowSimpleWidge
         .where((DiceThrowModifier m) => appliedEntityModifiers.contains(m.id))
         .toList()
     );
+
+    if(previousThrowModifier != null) {
+      modifiers.add(previousThrowModifier!);
+    }
 
     if(selectedPeer != null) {
       modifiers.addAll(
@@ -610,6 +620,53 @@ class _EntityDiceThrowSimpleWidgetState extends State<EntityDiceThrowSimpleWidge
                     ],
                   ),
                 ),
+                if(widget.previousThrows != null)
+                  WidgetGroupContainer(
+                    title: Text(
+                      "Modificateurs d'un jet précédent",
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    titleBackgroundColor: theme.colorScheme.surfaceContainerHigh,
+                    child: Column(
+                      spacing: 8.0,
+                      children: [
+                        DropdownMenu(
+                          textStyle: theme.textTheme.bodySmall,
+                          expandedInsets: EdgeInsets.zero,
+                          inputDecorationTheme: const InputDecorationTheme(
+                            border: OutlineInputBorder(),
+                            isCollapsed: true,
+                            constraints: BoxConstraints(maxHeight: 36.0),
+                            contentPadding: EdgeInsets.all(12.0),
+                          ),
+                          dropdownMenuEntries: widget.previousThrows!
+                            .map(
+                              (DiceThrowHistoryEntry e) => DropdownMenuEntry(
+                                value: e,
+                                label: e.request.base.label,
+                              )
+                            )
+                            .toList(),
+                          onSelected: (DiceThrowHistoryEntry? e) {
+                            setState(() {
+                              selectedPreviousThrow = e;
+                            });
+                          },
+                        ),
+                        if(selectedPreviousThrow != null)
+                          _PreviousThrowModifierWidget(
+                            entry: selectedPreviousThrow!,
+                            onModifierChanged: (DiceThrowModifier m) {
+                              setState(() {
+                                previousThrowModifier = m;
+                              });
+                              notifyBundle();
+                            },
+                            perNrHints: widget.previousThrowsPerNrHints,
+                          )
+                      ]
+                    )
+                  ),
                 WidgetGroupContainer(
                   title: Text(
                     "Modificateurs d'un autre personnage",
@@ -848,6 +905,178 @@ class _EntityDiceThrowSimpleWidgetState extends State<EntityDiceThrowSimpleWidge
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+enum _PreviousThrowModifierCalculation {
+  bonusPerNr(title: "Bonus par NR"),
+  marginAsBonus(title: "Marge comme bonus"),
+  ;
+
+  final String title;
+
+  const _PreviousThrowModifierCalculation({ required this.title });
+}
+
+class _PreviousThrowModifierWidget extends StatefulWidget {
+  const _PreviousThrowModifierWidget({
+    required this.entry,
+    required this.onModifierChanged,
+    this.perNrHints,
+  });
+
+  final DiceThrowHistoryEntry entry;
+  final void Function(DiceThrowModifier) onModifierChanged;
+  final Map<String, int>? perNrHints;
+
+  @override
+  State<_PreviousThrowModifierWidget> createState() => _PreviousThrowModifierWidgetState();
+}
+
+class _PreviousThrowModifierWidgetState extends State<_PreviousThrowModifierWidget> {
+  _PreviousThrowModifierCalculation calculation =
+      _PreviousThrowModifierCalculation.bonusPerNr;
+  int perNrValue = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    var theme = Theme.of(context);
+
+    int calculateBonus() {
+      switch(calculation) {
+        case _PreviousThrowModifierCalculation.bonusPerNr:
+          return perNrValue * widget.entry.evaluation.nr;
+        case _PreviousThrowModifierCalculation.marginAsBonus:
+          return widget.entry.evaluation.margin;
+      }
+    }
+
+    return Column(
+      spacing: 8.0,
+      children: [
+        Row(
+          spacing: 8.0,
+          children: [
+            Expanded(
+              child: DropdownMenu(
+                initialSelection: calculation,
+                textStyle: theme.textTheme.bodySmall,
+                expandedInsets: EdgeInsets.zero,
+                inputDecorationTheme: const InputDecorationTheme(
+                  border: OutlineInputBorder(),
+                  isCollapsed: true,
+                  constraints: BoxConstraints(maxHeight: 36.0),
+                  contentPadding: EdgeInsets.all(12.0),
+                ),
+                dropdownMenuEntries: _PreviousThrowModifierCalculation.values
+                  .map(
+                    (_PreviousThrowModifierCalculation c) => DropdownMenuEntry(
+                      value: c,
+                      label: c.title
+                    )
+                  )
+                  .toList(),
+                onSelected: (_PreviousThrowModifierCalculation? c) {
+                  if(c == null) return;
+                  setState(() {
+                    calculation = c;
+
+                    if(calculation == _PreviousThrowModifierCalculation.marginAsBonus) {
+                      widget.onModifierChanged(
+                        GenericDiceThrowModifier(
+                          type: DiceThrowModifierType.bonus,
+                          family: DiceThrowModifierFamily.context,
+                          label: 'Bonus du jet de ${widget.entry.request.base.label}',
+                          value: calculateBonus(),
+                          name: 'previousThrowModifier'
+                        )
+                      );
+                    }
+                  });
+                },
+              ),
+            ),
+            if(calculation == _PreviousThrowModifierCalculation.bonusPerNr)
+              Row(
+                spacing: 8.0,
+                children: [
+                  SizedBox(
+                    width: 80,
+                    child: NumIntInputWidget(
+                      initialValue: perNrValue,
+                      minValue: 1,
+                      maxValue: 30,
+                      onChanged: (int v) {
+                        perNrValue = v;
+
+                        widget.onModifierChanged(
+                          GenericDiceThrowModifier(
+                            type: DiceThrowModifierType.bonus,
+                            family: DiceThrowModifierFamily.context,
+                            label: 'Bonus du jet de ${widget.entry.request.base.label}',
+                            value: calculateBonus(),
+                            name: 'previousThrowModifier'
+                          )
+                        );
+                      }
+                    ),
+                  ),
+                  const Text('/ NR'),
+                ],
+              )
+          ],
+        ),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: 'Marge : ${widget.entry.evaluation.margin} / '
+                  'NR : ${widget.entry.evaluation.nr} / '
+                  'Bonus : ${calculateBonus()}',
+                style: theme.textTheme.bodySmall,
+              ),
+              if(widget.perNrHints != null)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: IconButton(
+                    style: IconButton.styleFrom(
+                      iconSize: 16.0,
+                    ),
+                    padding: const EdgeInsets.all(4.0),
+                    constraints: const BoxConstraints(),
+                    icon: const Icon(Icons.info_outlined),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        DismissibleDialog<void>(
+                          title: 'Modificateurs',
+                          content: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: 400,
+                              maxWidth: 400,
+                              maxHeight: 400,
+                            ),
+                            child: SingleChildScrollView(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for(var e in widget.perNrHints!.entries)
+                                    Text(
+                                      '\u2022 ${e.key} : ${e.value.toString()}'
+                                    ),
+                                ],
+                              ),
+                            )
+                          )
+                        )
+                      );
+                    },
+                  ),
+                )
+            ],
+          )
+        )
       ],
     );
   }

@@ -18,6 +18,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:prophecy_compagnon_shared/classes/character/advantages.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
+import 'package:prophecy_compagnon_shared/classes/dice/throw_entity_base/skill.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/abilities.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/attributes.dart';
@@ -291,6 +292,20 @@ class _HealingThrowMenuWidgetState extends State<HealingThrowMenuWidget> {
               ),
             );
 
+            var herboristryThrows = GameSession.instance?.diceThrowHistory
+                .where(
+                  (DiceThrowHistoryEntry e) => (
+                      e.actor.id == widget.entity.id
+                      && e.request.base is DiceThrowEntityBaseSkill
+                      && (
+                        (e.request.base as DiceThrowEntityBaseSkill).skill == Skill.herboristerie
+                        || (e.request.base as DiceThrowEntityBaseSkill).specialization?.parent == Skill.herboristerie
+                      )
+                      && e.evaluation.nr > 0
+                  )
+                )
+                .toList();
+
             var bundles = await showDialog<List<EntityThrowBundle>>(
               context: context,
               barrierDismissible: false,
@@ -298,6 +313,18 @@ class _HealingThrowMenuWidgetState extends State<HealingThrowMenuWidget> {
                 entities: [widget.entity],
                 request: request,
                 canChangeDifficulty: true,
+                actorPreviousThrows: herboristryThrows,
+                actorPreviousThrowsPerNrHints: {
+                  'Littoral, lac': 2,
+                  'Plaine sauvage': 2,
+                  'Plaine cultivée': 1,
+                  'Colline': 2,
+                  'Montagne': 2,
+                  'Désert, forêt morte': 1,
+                  'Forêt commune': 2,
+                  'Forêt Mère, Forêt de Solor': 3,
+                  'Marais, bayou': 3,
+                },
               ),
             );
             if(!context.mounted) return;

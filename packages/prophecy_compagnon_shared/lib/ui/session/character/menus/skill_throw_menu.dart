@@ -182,6 +182,7 @@ class _SkillThrowMenuWidgetState extends State<SkillThrowMenuWidget> {
                 request: request,
                 opposingRequest: opposingRequest,
                 canChangeDifficulty: true,
+                difficultyHints: selected!.difficultyHints(),
               ),
             );
             if(bundles == null || bundles.isEmpty) return;

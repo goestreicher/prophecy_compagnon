@@ -36,6 +36,7 @@ abstract class SkillThrowWrapper {
   SkillThrowWrapper();
 
   DiceThrowEntityBase toBase(SkillThrowWrapperToBaseArgs args);
+  Map<String, int>? difficultyHints();
 }
 
 class SeparatorSkillThrowWrapper extends SkillThrowWrapper {
@@ -45,6 +46,9 @@ class SeparatorSkillThrowWrapper extends SkillThrowWrapper {
   DiceThrowEntityBase toBase(SkillThrowWrapperToBaseArgs args) {
     throw UnimplementedError();
   }
+
+  @override
+  Map<String, int>? difficultyHints() => null;
 }
 
 class StandardSkillThrowWrapper extends SkillThrowWrapper {
@@ -63,6 +67,9 @@ class StandardSkillThrowWrapper extends SkillThrowWrapper {
     implementation: implementation,
     ability: args.fallbackAbility,
   );
+
+  @override
+  Map<String, int>? difficultyHints() => skill.difficultyHints;
 }
 
 class SpecializationSkillThrowWrapper extends SkillThrowWrapper {
@@ -79,4 +86,7 @@ class SpecializationSkillThrowWrapper extends SkillThrowWrapper {
     implementation: specialization.parentImplementation,
     ability: args.fallbackAbility,
   );
+
+  @override
+  Map<String, int>? difficultyHints() => specialization.parent.difficultyHints;
 }

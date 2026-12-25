@@ -22,6 +22,7 @@ import 'package:prophecy_compagnon_shared/classes/dice/throw_modifier.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/effect.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
+import 'package:prophecy_compagnon_shared/classes/session/dice_throw_history_entry.dart';
 import 'package:prophecy_compagnon_shared/ui/entity/pill_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/num_input_widget.dart';
 import 'package:prophecy_compagnon_shared/ui/session/dice_throw_shared_widgets.dart';
@@ -39,6 +40,10 @@ class EntityDiceThrowDialog extends StatefulWidget {
     this.canChangeDifficulty = false,
     this.difficultyHints,
     this.contextModifierHints,
+    this.actorPreviousThrows,
+    this.actorPreviousThrowsPerNrHints,
+    this.opposingPreviousThrows,
+    this.opposingPreviousThrowsPerNrHints,
     this.canUseProficiency = true,
     this.canUseTendencies = true,
     this.canUseLuck = true,
@@ -52,6 +57,10 @@ class EntityDiceThrowDialog extends StatefulWidget {
   final bool canChangeDifficulty;
   final Map<String, int>? difficultyHints;
   final List<String>? contextModifierHints;
+  final List<DiceThrowHistoryEntry>? actorPreviousThrows;
+  final Map<String, int>? actorPreviousThrowsPerNrHints;
+  final List<DiceThrowHistoryEntry>? opposingPreviousThrows;
+  final Map<String, int>? opposingPreviousThrowsPerNrHints;
   final bool canUseProficiency;
   final bool canUseTendencies;
   final bool canUseLuck;
@@ -178,7 +187,7 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
               spacing: 8.0,
               children: [
                 Text(
-                    'Propositions de difficulté'
+                  'Propositions de difficulté'
                 ),
                 Expanded(
                   child: DropdownMenu(
@@ -258,6 +267,8 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
                     canChangeDifficulty: widget.canChangeDifficulty,
                     difficultyHints: widget.difficultyHints,
                     contextModifierHints: widget.contextModifierHints,
+                    previousThrows: widget.actorPreviousThrows,
+                    previousThrowsPerNrHints: widget.actorPreviousThrowsPerNrHints,
                     canUseProficiency: widget.canUseProficiency,
                     canUseTendencies: widget.canUseTendencies,
                     canUseLuck: widget.canUseLuck,
@@ -310,6 +321,8 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
                   canChangeDifficulty: widget.canChangeDifficulty,
                   difficultyHints: widget.difficultyHints,
                   contextModifierHints: widget.contextModifierHints,
+                  previousThrows: widget.actorPreviousThrows,
+                  previousThrowsPerNrHints: widget.actorPreviousThrowsPerNrHints,
                   extraModifiers: widget.extraModifiers,
                   onBundleReady: (EntityThrowBundle b) {
                     setState(() {
@@ -350,6 +363,8 @@ class _EntityDiceThrowDialogState extends State<EntityDiceThrowDialog> {
                   canChangeDifficulty: widget.canChangeDifficulty,
                   difficultyHints: widget.difficultyHints,
                   contextModifierHints: widget.contextModifierHints,
+                  previousThrows: widget.opposingPreviousThrows,
+                  previousThrowsPerNrHints: widget.opposingPreviousThrowsPerNrHints,
                   extraModifiers: widget.extraOpposingModifiers,
                   onBundleReady: (EntityThrowBundle b) {
                     setState(() {
