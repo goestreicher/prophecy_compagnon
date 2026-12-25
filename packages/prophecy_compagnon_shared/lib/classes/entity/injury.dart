@@ -374,13 +374,26 @@ class InjuryManager with ChangeNotifier {
     throw(ArgumentError('Impossible de trouver le niveau de blessure ${type.title}'));
   }
 
-  int count(InjuryLevel level) =>
-      _injuries.containsKey(level.type)
-          ? _injuries[level.type]!.length
-          : 0;
+  int count({ Injury? type }) {
+    var ret = 0;
 
+    if(type != null) {
+      ret += (_injuries[type]?.length ?? 0);
+    }
+    else {
+      for(var i in _injuries.values) {
+        ret += i.length;
+      }
+    }
+
+    return ret;
+  }
+
+  Iterable<Injury> inflictedTypes() =>
+      _injuries.keys;
+  
   List<InflictedInjury> inflicted(Injury type) =>
-      _injuries[type] ?? [];
+      (_injuries[type] ?? []);
 
   Injury willInflictInjuryForDamage(int amount) =>
       _injuryLevelForDamage(amount).type;

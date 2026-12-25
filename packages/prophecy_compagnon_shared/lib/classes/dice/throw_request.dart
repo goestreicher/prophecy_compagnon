@@ -34,6 +34,7 @@ enum DiceThrowRequestContext {
   attack(title: "Attaque"),
   defense(title: "Défense"),
   discretion(title: "Discrétion"),
+  healing(title: "Soins"),
   luck(title: "Chance"),
   perception(title: "Perception"),
   reaction(title: "Réaction"),

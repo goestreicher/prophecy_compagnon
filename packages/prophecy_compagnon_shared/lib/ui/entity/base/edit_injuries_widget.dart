@@ -199,7 +199,7 @@ class _EditSimpleInjuryManagerLevelsDialogState extends State<_EditSimpleInjuryM
           previous: i == 0 ? null : widget.levels[i-1],
           next: i == widget.levels.length - 1 ? null : widget.levels[i+1],
           onTypeChanged: (Injury type) {
-            var prevCount = currentSourceManager?.count(widget.levels[i]) ?? 0;
+            var prevCount = currentSourceManager?.count(type: widget.levels[i].type) ?? 0;
 
             setState(() {
               levelWidgetKeys[type] = levelWidgetKeys[widget.levels[i].type]!;

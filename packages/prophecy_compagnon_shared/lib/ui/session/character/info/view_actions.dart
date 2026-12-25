@@ -16,13 +16,22 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/skill.dart';
+import 'package:prophecy_compagnon_shared/classes/entity/skill_instance.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/menus/ability_throw_menu.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/menus/dice_throw_menu.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/menus/effects_menu.dart';
+import 'package:prophecy_compagnon_shared/ui/session/character/menus/healing_throw_menu.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/menus/shared_dice_throw_items.dart';
 import 'package:prophecy_compagnon_shared/ui/session/character/menus/skill_throw_menu.dart';
 import 'package:prophecy_compagnon_shared/ui/widget_group_container.dart';
+
+const _healingSkills = <Skill>[
+  Skill.premiersSoins,
+  Skill.medecine,
+  Skill.chirurgie,
+];
 
 class SessionCharacterInfoViewActions extends StatelessWidget {
   const SessionCharacterInfoViewActions({
@@ -35,6 +44,11 @@ class SessionCharacterInfoViewActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var theme = Theme.of(context);
+
+    var showHealing =
+      character.skills.all.any(
+        (SkillInstance i) => _healingSkills.contains(i.skill)
+      );
 
     return WidgetGroupContainer(
       title: Text('Actions'),
@@ -57,6 +71,10 @@ class SessionCharacterInfoViewActions extends StatelessWidget {
           SkillThrowMenuWidget(
             entity: character,
           ),
+          if(showHealing)
+            HealingThrowMenuWidget(
+              entity: character,
+            ),
           AbilityThrowMenuWidget(
             entities: [character],
           ),
