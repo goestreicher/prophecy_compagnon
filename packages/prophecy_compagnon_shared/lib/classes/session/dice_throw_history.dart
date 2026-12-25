@@ -24,15 +24,21 @@ typedef DiceThrowHistoryAddListener = void Function(DiceThrowHistoryEntry);
 
 class DiceThrowHistory with IterableMixin<DiceThrowHistoryEntry>, ChangeNotifier {
   DiceThrowHistory({
+    this.maxLength = 50,
     List<DiceThrowHistoryEntry>? entries,
   })
     : _entries = entries ?? <DiceThrowHistoryEntry>[];
+
+  int maxLength;
 
   @override
   Iterator<DiceThrowHistoryEntry> get iterator => _entries.iterator;
 
   void add(DiceThrowHistoryEntry entry) {
     _entries.insert(0, entry);
+    if(_entries.length > maxLength) {
+      _entries.removeRange(maxLength - 1, maxLength);
+    }
     notifyListeners();
   }
 
@@ -40,6 +46,7 @@ class DiceThrowHistory with IterableMixin<DiceThrowHistoryEntry>, ChangeNotifier
 
   factory DiceThrowHistory.fromJson(Map<String, dynamic> json) =>
       DiceThrowHistory(
+        maxLength: json['max_length'] ?? 50,
         entries:
           (json['entries'] as List<dynamic>?)
             ?.map(
@@ -52,6 +59,7 @@ class DiceThrowHistory with IterableMixin<DiceThrowHistoryEntry>, ChangeNotifier
 
   Map<String, dynamic> toJson() =>
     <String, dynamic>{
+      'max_length': maxLength,
       'entries': _entries.map((e) => e.toJson()).toList(),
     };
 }
