@@ -326,7 +326,7 @@ enum Advantage {
     cost: [6],
     type: AdvantageType.general,
   ),
-  // TODO: manage the second part about healing throws
+  // The second part about healing throws is managed in healing_throw_menu.dart
   santeDeFer(
     title: 'Santé de fer',
     description: "Cet Avantage confère au personnage une capacité de résistance aux maladies et aux agressions extérieures. Tous ses jets de résistance pour lutter contre les maladies, les poisons ou toutes autres substances nocives bénéficient d’un bonus de 5.\nDe plus, l'organisme du personnage lui permet de mieux bénéficier des soins.\nIl est toujours considéré comme ayant atteint un Seuil de blessure inférieur à celui où il se trouve actuellement pour déterminer la Difficulté du jet de soins.\nPar exemple, si le personnage est en blessure fatale, les soins et les tentatives pour stopper d’éventuelles hémorragies seront effectués comme s’il n’avait atteint que le Seuil de blessures graves.\nCet Avantage n’annule pas les malus liés aux Seuils de blessure.",

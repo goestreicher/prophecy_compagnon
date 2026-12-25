@@ -16,6 +16,7 @@
  */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:prophecy_compagnon_shared/classes/character/advantages.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/evaluate_dice_throw.dart';
 import 'package:prophecy_compagnon_shared/classes/dice/throw_request.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/abilities.dart';
@@ -23,6 +24,7 @@ import 'package:prophecy_compagnon_shared/classes/entity/attributes.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/injury.dart';
 import 'package:prophecy_compagnon_shared/classes/entity/skill.dart';
 import 'package:prophecy_compagnon_shared/classes/entity_base.dart';
+import 'package:prophecy_compagnon_shared/classes/human_character.dart';
 import 'package:prophecy_compagnon_shared/classes/session/dice_throw_history_entry.dart';
 import 'package:prophecy_compagnon_shared/classes/session/game_session.dart';
 import 'package:prophecy_compagnon_shared/ui/custom_icons.dart';
@@ -257,8 +259,25 @@ class _HealingThrowMenuWidgetState extends State<HealingThrowMenuWidget> {
               return;
             }
 
+            var finalInjuryType = result.type;
+            if(
+                result.entity is HumanCharacter
+                && (result.entity as HumanCharacter).advantages.has(Advantage.santeDeFer)
+            ) {
+              // Lower effective injury type by 1 level
+              if(result.type == Injury.light) {
+                finalInjuryType = Injury.scratch;
+              }
+              else if(result.type == Injury.grave) {
+                finalInjuryType = Injury.light;
+              }
+              else if(result.type == Injury.fatal) {
+                finalInjuryType = Injury.grave;
+              }
+            }
+
             var difficulty =
-                selected!.properties.baseDifficulties[result.type]!
+                selected!.properties.baseDifficulties[finalInjuryType]!
                 - result.entity.abilities[Ability.resistance];
 
             var request = DiceThrowRequest(
